@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CAAE — Context-Aware Agentic Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+  <meta name="description" content="Context-Aware Agentic Engineering: principles, lifecycle, provenance and surface checks for AI-assisted software.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/themes/vue.css" integrity="sha384-jCK82M2ExfkqAO/MYBKMjP1qC4AvZ4/Duf2gVWOy3RPn26uz+KW5I+9S39za1Fqv" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify-sidebar-collapse@1.3.5/dist/sidebar.min.css" integrity="sha384-ZGJuqxSp+PqtY/ZXzC7+T2D9FA6MZiNEZsgHgzbrC1kRdqywNoPCa9OBv8Fy5xdX" crossorigin="anonymous">
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    window.$docsify = {
+      name: 'CAAE <small style="opacity:.6">CAPE rev 2026.7 · Experimental</small>',
+      loadSidebar: true,
+      loadNavbar: true,
+      subMaxLevel: 3,
+      sidebarDisplayLevel: 0,
+      search: 'auto',
+      repo: 'https://github.com/tutume/ca-agentic-engineering',
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/docsify.min.js" integrity="sha384-KaHhgnx/OTLoJ4J33SSJsF4x1pk4I7q3s5ZOfIDHJYl6IG7Oyn2vNDsHiWJe46fD" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/search.min.js" integrity="sha384-LthJPBJ4RGco78kBY+EmKz5rmISZ5vrtAu3+l2ALQ2mrZHOe6Wyf6knyKjeC4cL6" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-sidebar-collapse@1.3.5/dist/docsify-sidebar-collapse.min.js" integrity="sha384-lMHOyuqf3B/T/BgfYxUKprN0bdRf8KhVTE11w76Tvtze86XHVSDYzxqNGDGgIi9I" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2.1.1/dist/docsify-copy-code.min.js" integrity="sha384-t4d9b4/0dEBkoJ5e77XEPBrqJ790jbFQFmEaTbBqIlTDeGosM1AbZvC1NQwqTg+5" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/emoji.min.js" integrity="sha384-5qNW33avg+FQEIoHNVmpPnIQ5D4qEntBS+sGemuzJEp+rm7qLdg0JPSdLANBB2ae" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js" integrity="sha384-N3QqR/7q+xm3BGX+CBbNI8AUmRRqcsDzToy+0z1NLDI0QmTKW8zvwLvqulJgk3dP" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-mermaid@2.0.1/dist/docsify-mermaid.js" integrity="sha384-U2Wy2Wa3grc0soLXlky3iZWvD6N5p3o+Udi8RpPWlbscpUEfi7RuQHzMmSstkHou" crossorigin="anonymous"></script>
+  <script>mermaid.initialize({ startOnLoad: false });</script>
+  <script>window.MathJax = {};</script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-drawio@1.0.7/viewer.min.js" integrity="sha384-9Xgiu43SvRdfOtdazxJGIvSqbvk0h5t04jp5dhlC9zoXPpuKxnpJlbtm5rCDknzd" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-drawio@1.0.7/drawio.js" integrity="sha384-B498/fZ849tC4x+nVMM0z6IcIasDSFpkJnQqnK7J5Zm5DF58l7qbWC4Q+u2VKGqv" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-json.min.js" integrity="sha384-RhrmFFMb0ZCHImjFMpR/UE3VEtIVTCtNrtKQqXCzqXZNJala02N3UbVhi+qzw3CY" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-yaml.min.js" integrity="sha384-AKAiycghK0jDCjD+aavMHzDkLzRR7Yzcwh3+xL/295cvyVMe+cxQfyQC8xxGGcI8" crossorigin="anonymous"></script>
+  <script data-role="language-switch">
+    // The two _navbar.md links point at each language's home: go to the same page instead.
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest && event.target.closest('.app-nav a');
+      var route = location.hash.replace(/^#/, '').split('?')[0].match(/^(\/concretizations)?\/(pt-br\/)?(.*)$/);
+      if (!link || !route || route[3].indexOf('adapters/') === 0) return;
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      var language = link.textContent.indexOf('PT-BR') < 0 ? '' : 'pt-br/';
+      location.hash = (route[1] || '') + '/' + language + route[3];
+    }, true);
+  </script>
+</body>
+</html>

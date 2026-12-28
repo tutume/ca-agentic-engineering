@@ -1,0 +1,27 @@
+# Generated/appended by ca-concretizer. Do not hand-edit the step below this header
+# without also updating the corresponding catalog entry — re-runs will overwrite it.
+name: ca-guardrails
+
+on:
+  pull_request:
+    # edited: a corrected title is checked again.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Runtime & tool setup steps (pinned versions per CAPE-G-08)
+{{setup_steps}}
+
+      # {{principle_code}} ({{category}}) — {{tool_name}}
+      # catalog/{{tier_file}}#{{principle_code}}
+      - name: "{{category}} — {{tool_name}}"
+        run: |
+          {{tool_cmd}}

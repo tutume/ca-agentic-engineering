@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tutume.github.io/ca-agentic-engineering/docs/cape-manifest.schema.json",
+  "title": "CAPE context manifest (.cape/manifest.yaml)",
+  "description": "Declared, dated project state that justified the CAPE layers written to the instruction targets. Lives in its own tool-neutral file (.cape/manifest.yaml), never inside an instruction file. Read by the evaluator for drift detection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cape_version", "generated", "state", "tier2_active", "guardrails_capeai", "instruction_targets"],
+  "properties": {
+    "cape_version": {
+      "type": "string",
+      "pattern": "^[0-9]{4}\\.[0-9]+$",
+      "description": "CAPE revision the stable layer was generated from."
+    },
+    "generated": { "type": "string", "format": "date" },
+    "lifecycle_stage": {
+      "enum": ["fluid", "hardening", "production"],
+      "description": "Operational rigor zone shared with CAFE (Safe Evolving Vibe Coding): fluid (sandboxed ideation, PoC minimum) -> hardening (contracts + tests) -> production (Tier 1 + context-activated Tier 2)."
+    },
+    "agentic_maturity": {
+      "enum": ["citizen", "M0", "M1", "M2", "M3"],
+      "description": "Agentic operating maturity: citizen (Governed Citizen Developer via CAFE), M0 (legacy/human-centric), M1 (AI-assisted), M2 (spec-anchored Human-on-the-Loop), M3 (100% agentic autonomous)."
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "C1_network_production_thirdparty", "C2_unsupervised", "C3_distributed_retries",
+        "C4_exposes_api", "C5_complex_domain", "C6_cloud_native", "C7_controlled_release",
+        "C8_high_rollback_decision", "C9_ai_edits_repo", "C10_criterion_owner",
+        "C11_supplychain_regulated_or_ai_components"
+      ],
+      "properties": {
+        "C1_network_production_thirdparty": { "type": "boolean" },
+        "C2_unsupervised": { "type": "boolean" },
+        "C3_distributed_retries": { "type": "boolean" },
+        "C4_exposes_api": { "type": "boolean" },
+        "C5_complex_domain": { "type": "boolean" },
+        "C6_cloud_native": { "type": "boolean" },
+        "C7_controlled_release": { "type": "boolean" },
+        "C8_high_rollback_decision": { "type": "boolean" },
+        "C9_ai_edits_repo": { "type": "boolean" },
+        "C10_criterion_owner": {
+          "enum": ["human-codeowners", "judge-agent", "property-tests", "external-oracle", null],
+          "description": "Acceptance-criterion ownership mechanism (a-d from CAPE4AI, e.g. \"human-codeowners\"); null when C9 is false or lifecycle_stage is \"fluid\"."
+        },
+        "C11_supplychain_regulated_or_ai_components": { "type": "boolean" },
+        "C12_scale_tier": {
+          "enum": ["S0", "S1", "S2"],
+          "description": "Structural scale & concurrency: S0 (<30 files, single module), S1 (30-300 files or parallel agents; promotes repo-map, CI & Type-1 ADRs), S2 (>300 files or multi-service; promotes semantic dependency graph, CI & Type-1 ADRs)."
+        },
+        "C13_ui_surface": {
+          "enum": ["none", "analytical", "glanceable"],
+          "description": "Human UI surface profile; when not 'none', activates CASE (Context-Aware Surface Engineering: OKLCH + WCAG 2.2 contrast)."
+        }
+      }
+    },
+    "tier2_active": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Conditional principles switched on by this state (the conditional layer)."
+    },
+    "guardrails_capeai": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "CAPE4AI guardrails in the stable layer: [all] or explicit CAPE-G-* codes; [] when C9 is false."
+    },
+    "instruction_targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "Files the layers were written to (e.g. AGENTS.md, .agents/rules/cape.md, .cursor/rules/cape.mdc, CLAUDE.md). The first entry is canonical."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "lifecycle_stage": { "enum": ["hardening", "production"] },
+          "state": {
+            "properties": {
+              "C9_ai_edits_repo": { "const": true }
+            },
+            "required": ["C9_ai_edits_repo"]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "properties": {
+              "C10_criterion_owner": {
+                "enum": ["human-codeowners", "judge-agent", "property-tests", "external-oracle"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

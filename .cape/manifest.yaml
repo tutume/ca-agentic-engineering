@@ -1,0 +1,25 @@
+# .cape/manifest.yaml — ca-agentic-engineering context manifest
+cape_version: "2026.7"
+generated: "2026-12-24"
+lifecycle_stage: "production"
+agentic_maturity: "M2"
+state:
+  C1_network_production_thirdparty: false
+  C2_unsupervised: false
+  C3_distributed_retries: false
+  C4_exposes_api: false
+  C5_complex_domain: false
+  C6_cloud_native: false
+  C7_controlled_release: false
+  C8_high_rollback_decision: true
+  C9_ai_edits_repo: true
+  C10_criterion_owner: "external-oracle"
+  C11_supplychain_regulated_or_ai_components: true
+  C12_scale_tier: "S1"
+  C13_ui_surface: "analytical"
+tier2_active:
+  - "CAPE-T2-07"
+  - "CAPE-T2-11"
+guardrails_capeai: [all]
+instruction_targets:
+  - AGENTS.md

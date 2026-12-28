@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tutume.github.io/ca-agentic-engineering/docs/cape-evaluator.schema.json",
+  "title": "CAPE Evaluator handoff",
+  "description": "Machine-to-machine output of the CAPE evaluator protocol (Phase 3). The markdown form issued for human review must carry the same content in the same order.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cape_version", "scenario", "context", "scope", "findings", "next_step"],
+  "properties": {
+    "cape_version": {
+      "type": "string",
+      "pattern": "^[0-9]{4}\\.[0-9]+$",
+      "description": "CAPE revision the evaluation was run against, e.g. \"2026.7\"."
+    },
+    "scenario": {
+      "enum": ["greenfield", "brownfield", "throwaway"],
+      "description": "Detected in Phase 0. \"throwaway\" = degenerate case, Tier 1 relaxed to Readability + Fail Fast."
+    },
+    "context": {
+      "type": "object",
+      "description": "Answers to the C1-C13 triggers plus optional lifecycle_stage and agentic_maturity. Include only the keys that were resolved; omit unknowns and record them in `assumptions` instead.",
+      "additionalProperties": false,
+      "properties": {
+        "C1": { "type": "boolean" },
+        "C2": { "type": "boolean" },
+        "C3": { "type": "boolean" },
+        "C4": { "type": "boolean" },
+        "C5": { "type": "boolean" },
+        "C6": { "type": "boolean" },
+        "C7": { "type": "boolean" },
+        "C8": { "type": "boolean" },
+        "C9": { "type": "boolean" },
+        "C11": { "type": "boolean" },
+        "C12": {
+          "enum": ["S0", "S1", "S2"],
+          "description": "Codebase structural scale & agent concurrency tier (S0 micro, S1 modular, S2 ecosystem)."
+        },
+        "C13": {
+          "enum": ["none", "analytical", "glanceable"],
+          "description": "Human UI surface profile; activates CASE surface ergonomics when analytical or glanceable."
+        },
+        "lifecycle_stage": {
+          "enum": ["fluid", "hardening", "production"],
+          "description": "Operational rigor stage (CAFE -> CAPE progression)."
+        },
+        "agentic_maturity": {
+          "enum": ["citizen", "M0", "M1", "M2", "M3"],
+          "description": "Agentic transformation maturity level."
+        },
+        "C10": {
+          "enum": ["human-codeowners", "judge-agent", "property-tests", "external-oracle"],
+          "description": "Only when C9 is true. Criterion-ownership mechanism for Verification Before Generation."
+        },
+        "assumptions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Every trigger answered \"I don't know\" and therefore treated as not-applicable. Silent assumptions are prohibited."
+        }
+      }
+    },
+    "drift": {
+      "type": "object",
+      "description": "Present only in brownfield when a context manifest exists (.cape/manifest.yaml, or a legacy `cape-manifest` block in AGENTS.md). Reports what NOW applies - kept separate from compliance findings. Carries state drift (flipped/activates), version drift (manifest_version/current_version/stable_layer_delta), placement drift (placement), or any combination - at least one must be present.",
+      "additionalProperties": false,
+      "required": ["manifest_date", "action"],
+      "anyOf": [
+        { "required": ["flipped"] },
+        { "required": ["current_version"] },
+        { "required": ["placement"] }
+      ],
+      "properties": {
+        "manifest_date": { "type": "string", "format": "date" },
+        "manifest_path": {
+          "type": "string",
+          "description": "Where the manifest was read from: `.cape/manifest.yaml` (canonical) or `AGENTS.md` (legacy embedded block)."
+        },
+        "placement": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Placement drift: manifest embedded in an instruction file (legacy), missing/stale instruction targets, or stable layers diverging across targets."
+        },
+        "flipped": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^C(1[0-3]|[1-9])$" },
+          "description": "State drift: triggers (C1-C13) whose state changed since the manifest."
+        },
+        "activates": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Tier 2 principles / conditional strategies switched on by the flip."
+        },
+        "manifest_version": {
+          "type": "string",
+          "pattern": "^[0-9]{4}\\.[0-9]+$",
+          "description": "Version drift: `cape_version` declared in the manifest."
+        },
+        "current_version": {
+          "type": "string",
+          "pattern": "^[0-9]{4}\\.[0-9]+$",
+          "description": "Version drift: current CAPE revision (top of the CAPE.md changelog in this bundle). Present when it is ahead of manifest_version."
+        },
+        "stable_layer_delta": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Version drift: guardrails / Tier 1 principles added, removed, or materially reworded between manifest_version and current_version."
+        },
+        "action": { "type": "string", "description": "Delta to apply - never a rewrite. State delta -> conditional layer; version delta -> regenerate the cape:begin/cape:end region; placement -> move the manifest to .cape/manifest.yaml / sync targets; then reconcile the manifest once." }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "description": "Progressive Disclosure - what was read and what was deliberately left out.",
+      "additionalProperties": false,
+      "required": ["read"],
+      "properties": {
+        "read": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "skipped_reason": { "type": "string" }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Ordered by severity (blocking > high > medium > suggestion), then by CAPE4AI precedence: Explicit Authorization > Verification Before Generation > Scope Determinism > Contracts > Progressive Disclosure.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "code", "principle", "evidence", "correction", "effort"],
+        "properties": {
+          "severity": { "enum": ["blocking", "high", "medium", "suggestion"] },
+          "code": {
+            "type": "string",
+            "enum": [
+              "CAPE-T1-01", "CAPE-T1-02", "CAPE-T1-03", "CAPE-T1-04", "CAPE-T1-05", "CAPE-T1-06", "CAPE-T1-07",
+              "CAPE-T2-01", "CAPE-T2-02", "CAPE-T2-03", "CAPE-T2-04", "CAPE-T2-05", "CAPE-T2-06",
+              "CAPE-T2-07", "CAPE-T2-08", "CAPE-T2-09", "CAPE-T2-10", "CAPE-T2-11",
+              "CAPE-T3-01", "CAPE-T3-02", "CAPE-T3-03", "CAPE-T3-04", "CAPE-T3-05", "CAPE-T3-06",
+              "CAPE-G-01", "CAPE-G-02", "CAPE-G-03", "CAPE-G-04", "CAPE-G-05", "CAPE-G-06", "CAPE-G-07", "CAPE-G-08",
+              "CAPE-E-01", "CAPE-E-02", "CAPE-E-03",
+              "CAPE-X-01", "CAPE-X-02", "CAPE-X-03",
+              "CASE-T1-01", "CASE-T1-02", "CASE-T1-03", "CASE-T1-04", "CASE-T1-05",
+              "CASE-T2-01", "CASE-T2-02", "CASE-T2-03", "CASE-T2-04", "CASE-T2-05", "CASE-T2-06",
+              "CASE-T3-01", "CASE-T3-02", "CASE-T3-03",
+              "CASE-X-01", "CASE-X-02", "CASE-X-03", "CASE-X-04", "CASE-X-05"
+            ],
+            "description": "Stable reference code matching CAPE.md / CASE.md and Concretizations catalog/*.yml, e.g. \"CAPE-T1-06\", \"CAPE-G-01\", \"CASE-T1-01\"."
+          },
+          "principle": {
+            "type": "string",
+            "description": "Exact CAPE/CAPE4AI name, e.g. \"Tier 1 · Fail Fast\", \"CAPE4AI · Scope Determinism\". Must exist in cape-decision-model.md / CAPE.md."
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What exists or is missing that motivates the finding. Cite file:line where possible."
+          },
+          "correction": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Smallest diff that resolves it. Never \"refactor everything\"."
+          },
+          "effort": { "enum": ["low", "medium", "high"] }
+        }
+      }
+    },
+    "next_step": {
+      "type": "string", "minLength": 1,
+      "description": "The single actionable next step - highest severity, lowest effort first."
+    }
+  }
+}

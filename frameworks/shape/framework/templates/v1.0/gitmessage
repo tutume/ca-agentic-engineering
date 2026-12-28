@@ -1,0 +1,41 @@
+# type(domain/module)[!]: imperative description (max 72 chars)
+#
+# Types:    fix (corrective) | feat (perfective) | refactor (preventive) | adapt (adaptive)
+# Scopes:   defined in .cape/commit-standards.conf (or commit-standards.conf) — e.g. core/api, infra/deploy
+# Breaking: add ! before : and include the BREAKING CHANGE and decision: ADR-NNN trailers below
+#
+# Body: explain WHY, not what. The diff already shows what.
+# Lines of max 72 chars. Leave a blank line before the trailers.
+
+# ─── Authorship ───────────────────────────────────────────────────────────
+Author-mode:
+# human | ai | pair | review | autonomous | unknown
+
+# Agent:            model name (if ai, pair or autonomous)
+# Agent-task:       what the agent did
+# Agent-iterations: N
+# Human-role:       role of the human (if ai or pair)
+# Human-effort:     Xh Ym (omit or 0m in autonomous)
+# Human-review:     Ym
+# Agent-effort:     Ym
+
+# ─── Impact ───────────────────────────────────────────────────────────────
+# Risk: low | medium | high | critical
+
+# Financial-impact: yes | no
+# Audit:            required | no
+# Compliance:       BACEN | LGPD | PCI-DSS | SOX | HIPAA
+# Affects:          scope1, scope2
+# Perf:             before→after (e.g. query 800ms→40ms)
+
+# ─── Breaking change (mandatory with ! in the header) ─────────────────────
+# BREAKING CHANGE: what breaks and how to migrate
+# decision:         ADR-NNN
+# Migration:        scripts/migrations/YYYY-MM-DD-name.sql
+# Rollback:         how to undo in production
+
+# ─── Traceability ─────────────────────────────────────────────────────────
+# Refs:        STORY-001
+# Closes:      #123
+# Tested-by:   staging uat
+# Reviewed-by: reviewer@example.com

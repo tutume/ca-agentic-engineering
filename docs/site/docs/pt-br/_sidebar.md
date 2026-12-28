@@ -1,0 +1,15 @@
+- [← Visão Geral CAAE](../ ':ignore')
+- [Visão geral do CAAE](/pt-br/ecosystem.md)
+- [Instalar e atualizar](/pt-br/install.md)
+- **CAPE (Princípios & Guardrails)**
+  - [Visão geral](/pt-br/README.md)
+  - [Documento completo](/pt-br/cape.md)
+  - [Modelo de decisão (tiers)](/pt-br/decision-model.md)
+  - [Protocolo do avaliador](/pt-br/evaluator.md)
+  - [Saída do avaliador — referência](/pt-br/evaluator-example.md)
+- **Frameworks Companheiros**
+  - [CA Concretizations](/concretizations/pt-br/README.md)
+  - [Protocolo do concretizer](/concretizations/pt-br/concretizer.md)
+  - [CAFE — Fluid Engineering](/pt-br/cafe.md)
+  - [SHAPE — Planejamento & Commits](/pt-br/shape.md)
+  - [CASE — Ergonomia Visual](/pt-br/case.md)

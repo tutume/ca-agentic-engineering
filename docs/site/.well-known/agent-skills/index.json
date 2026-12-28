@@ -1,0 +1,103 @@
+{
+  "skills": [
+    {
+      "name": "ca-bootstrap",
+      "description": "Entry-point orchestrator to activate, update, and evolve CAAE — Context-Aware Agentic Engineering (CAFE, SHAPE, CAPE, Concretizations, CASE) in any new or existing project. Trigger when the user wants to bootstrap, adopt, initialize, update/sync CAAE skills or plugins, or advance a project along the Fluid (Safe Evolving Vibe Coding / Citizen Dev) or Agentic Engineering (M0-M3) transformation ladder.",
+      "files": [
+        "LICENSE",
+        "LICENSE-DOCS",
+        "NOTICE",
+        "SKILL.md",
+        "references/AGENTS.cape-block.md",
+        "references/ECOSYSTEM.md",
+        "references/cape-manifest.schema.json"
+      ]
+    },
+    {
+      "name": "cape-evaluator",
+      "description": "Validates and redirects software projects based on CAPE (tiered principles) and CAPE4AI (guardrails for AI agents). Use when the user asks to \"evaluate/validate a project with CAPE\", \"review architecture\", \"audit the repository\", \"start a project with CAPE\", \"generate or update AGENTS.md / agent rules\", \"review AI guardrails\", check whether the agent instructions still match the project (drift), \"cape review\", \"cape init\", or mentions CAPE/CAPE4AI. Covers new projects (greenfield), existing ones (brownfield), and context/drift re-evaluation; asks questions when context is missing and proposes prioritized corrections.",
+      "files": [
+        "LICENSE",
+        "LICENSE-DOCS",
+        "NOTICE",
+        "SKILL.md",
+        "references/CAPE.md",
+        "references/cape-decision-model.md",
+        "references/cape-evaluator.example.json",
+        "references/cape-evaluator.example.md",
+        "references/cape-evaluator.md",
+        "references/cape-evaluator.schema.json",
+        "references/cape-manifest.schema.json",
+        "scripts/validate_output.py"
+      ]
+    },
+    {
+      "name": "ca-concretizer",
+      "description": "Wires a CAAE requirement into a repository as a CI step, Taskfile task, pre-commit hook or AI-agent rule, whether it is a CAPE or CASE principle, a SHAPE commit or story check, or a CAFE lifecycle gate. Takes a cape-evaluator finding or a plain ask, picks the tool from this bundle's catalog/ and the delivery shape from the user's stated preference. Use when the user says something like \"set up CAPE-T2-09 secret scanning\" or \"wire CASE-T1-05 token build\" and wants it in the repo, not just named.",
+      "files": [
+        "LICENSE",
+        "LICENSE-DOCS",
+        "NOTICE",
+        "SKILL.md",
+        "hooks/commit-msg",
+        "references/ca-concretizer.md",
+        "references/catalog/cape4ai.yml",
+        "references/catalog/case.yml",
+        "references/catalog/tier1.yml",
+        "references/catalog/tier2.yml",
+        "references/catalog/tier3.yml",
+        "references/providers.example.yaml",
+        "references/templates/agent-rule.tmpl.md",
+        "references/templates/cafe-gates.tmpl.yml",
+        "references/templates/gha-workflow.tmpl.yml",
+        "references/templates/gitea-workflow.tmpl.yml",
+        "references/templates/pre-commit.tmpl.yaml",
+        "references/templates/taskfile.tmpl.yml",
+        "scripts/case_lint.py",
+        "scripts/render_projections.py"
+      ]
+    },
+    {
+      "name": "cafe-orchestrator",
+      "description": "Runbook for moving a project between CAFE lifecycle stages (fluid, hardening, production) on explicit command, syncing `.cape/manifest.yaml`, checking citizen graduation thresholds, and running target gates.",
+      "files": [
+        "LICENSE",
+        "LICENSE-DOCS",
+        "NOTICE",
+        "SKILL.md",
+        "references/cafe-lifecycle.workflow.json",
+        "references/cafe-zones.md",
+        "references/cape-manifest.schema.json",
+        "scripts/cafe_gate.py"
+      ]
+    },
+    {
+      "name": "shape-ops",
+      "description": "Process, Atomic Intent Specs, Dual-Plane Projections, and ISO/IEC 14764 Git Commit Provenance (`feat|fix|adapt|refactor` + `Author-mode: autonomous`) from SHAPE. Trigger when setting up project planning/commit standards, turning INBOX ideas into atomic `stories/STORY-NNN.md` Intent Specs, rendering human ROADMAP/STORIES projections, or formatting/validating SHAPE commits and Type-1 ADRs.",
+      "files": [
+        "LICENSE",
+        "LICENSE-DOCS",
+        "NOTICE",
+        "SKILL.md",
+        "hooks/commit-msg",
+        "references/commit-standards.example.conf",
+        "references/intent-spec.template.md",
+        "scripts/render_projections.py"
+      ]
+    },
+    {
+      "name": "case-surface",
+      "description": "Perceptual visual ergonomics, W3C DTCG 2025.10 OKLCH design tokens, and deterministic WCAG 2.2 contrast verification (`case_lint.py`) from CASE (Context-Aware Surface Engineering). Trigger whenever CAPE `C13_ui_surface` is `analytical` or `glanceable`, when building UI prototypes in CAFE, when designing Human-on-the-Loop dashboards/cockpits, or when auditing CSS/design tokens for contrast and polarity strain.",
+      "files": [
+        "LICENSE",
+        "LICENSE-DOCS",
+        "NOTICE",
+        "SKILL.md",
+        "references/BASE_DESIGN_SYSTEM.md",
+        "references/CASE.md",
+        "references/case.tokens.json",
+        "scripts/case_lint.py"
+      ]
+    }
+  ]
+}

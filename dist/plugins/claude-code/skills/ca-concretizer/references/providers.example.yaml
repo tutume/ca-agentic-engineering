@@ -1,0 +1,48 @@
+# .cape/providers.yaml — Optional Commercial / Enterprise Provider Overlay
+# Copy to `<target-repo>/.cape/providers.yaml` when an organization standardizes on
+# commercial platforms instead of the default OSI-FOSS catalog picks.
+#
+# Reversibility Invariant (CAPE-T2-07): even when overriding the backend/SaaS provider,
+# keep open standards at the code boundary (OpenTelemetry, OpenFeature, CycloneDX, OpenAPI)
+# so switching back to FOSS remains a reversible two-way door.
+
+profile: "enterprise-custom"
+
+overrides:
+  CAPE-T2-04: # Observability
+    tool: "Datadog (via OpenTelemetry SDK)"
+    boundary_standard: "OpenTelemetry"
+    task_name: "obs:check"
+    cmd: "otel-cli status"
+    ci_cmd: "echo 'Verify OTel exporter env vars configured'"
+
+  # Category keys map to the catalog's `category`: secrets = Secret scanning, sast = SAST, dast = DAST,
+  # sca / containers = Dependency / container vulnerability scanning.
+  # Category-scoped overrides (preferred when a single principle spans multiple categories,
+  # e.g. CAPE-T2-09 covers secrets, sast, sca, containers, and dast):
+  "CAPE-T2-09/secrets": # Security by Design — Secret scanning
+    tool: "TruffleHog Enterprise"
+    boundary_standard: "SARIF"
+    task_name: "secrets:scan"
+    cmd: "trufflehog git file://. --results=verified --fail --fail-on-scan-errors"
+    ci_cmd: "trufflehog git file://. --results=verified --fail --fail-on-scan-errors --json"
+
+  "CAPE-T2-09/sca": # Security by Design — Software Composition Analysis (SCA)
+    tool: "Snyk"
+    boundary_standard: "SARIF"
+    task_name: "security:sca"
+    cmd: "snyk test --severity-threshold=high"
+    ci_cmd: "snyk test --severity-threshold=high --sarif-file-output=snyk.sarif"
+
+  CAPE-T2-10: # Decoupling Deploy from Release (Feature Flags)
+    tool: "LaunchDarkly (via OpenFeature SDK)"
+    boundary_standard: "OpenFeature"
+    task_name: "flags:lint"
+    cmd: "echo 'Verify OpenFeature provider wiring'"
+
+  CAPE-T2-11: # Supply-Chain Transparency (SBOM / AI-BOM)
+    tool: "CycloneDX cdxgen (uploaded to the organization's inventory)"
+    boundary_standard: "CycloneDX"
+    task_name: "sbom:generate"
+    cmd: "npx @cyclonedx/cdxgen -o bom.json"
+    ci_cmd: "npx @cyclonedx/cdxgen -o bom.json"

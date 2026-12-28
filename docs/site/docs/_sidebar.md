@@ -1,0 +1,15 @@
+- [← Home](../ ':ignore')
+- [CAAE Overview](ecosystem.md)
+- [Install and update](install.md)
+- **CAPE (Principles & Guardrails)**
+  - [Overview](README.md)
+  - [Full CAPE specification](cape.md)
+  - [Decision model (tiers)](decision-model.md)
+  - [Evaluator protocol](evaluator.md)
+  - [Evaluator output — reference](evaluator-example.md)
+- **Companion Frameworks**
+  - [CA Concretizations](concretizations/README.md)
+  - [Concretizer protocol](concretizations/concretizer.md)
+  - [CAFE — Fluid Engineering](cafe.md)
+  - [SHAPE — Planning & Commits](shape.md)
+  - [CASE — Surface Ergonomics](case.md)

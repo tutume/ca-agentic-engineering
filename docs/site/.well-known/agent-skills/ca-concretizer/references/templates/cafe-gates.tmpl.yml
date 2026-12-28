@@ -1,0 +1,140 @@
+# Appended by ca-concretizer for CAFE lifecycle zone gates (fluid -> hardening -> production).
+# Add these tasks under `tasks:` in Taskfile.yml (create the file from taskfile.tmpl.yml if it does not exist).
+# Replace {{harden_cmd}} and {{gate_cmd}} with the project's resolved test/lint/security commands.
+  "cafe:fluid:check":
+    desc: "CAFE Fluid Zone gate — validates the manifest stage and that git tracks no plain-text secret file"
+    cmds:
+      - |
+        python3 -c '
+        import json, pathlib, re, subprocess, sys
+
+        def is_sops_encrypted(text):
+            """True only when SOPS metadata is present and every value outside it is encrypted."""
+            # A value as SOPS writes it (getsops/sops, aes/cipher.go).
+            v = r"ENC\[AES256_GCM,data:[A-Za-z0-9+/=]*,iv:[A-Za-z0-9+/=]+,tag:[A-Za-z0-9+/=]+,type:[a-z]+\]"
+            if text.lstrip().startswith("{"):
+                try:
+                    doc = json.loads(text)
+                except ValueError:
+                    return False
+                meta = doc.get("sops") if isinstance(doc, dict) else None
+                if not isinstance(meta, dict) or not re.fullmatch(v, str(meta.get("mac"))):
+                    return False
+                pending = [value for key, value in doc.items() if key != "sops"]
+                while pending:
+                    value = pending.pop()
+                    if isinstance(value, (dict, list)):
+                        pending.extend(value.values() if isinstance(value, dict) else value)
+                    elif value not in (None, "") and not (isinstance(value, str) and re.fullmatch(v, value)):
+                        return False
+                return True
+            lines = text.splitlines()
+            if any(line.startswith("sops_mac=ENC[") for line in lines):  # dotenv
+                allowed = r"(#" + v + r")?|sops_\w+=.*|[A-Za-z_][\w.-]*=(" + v + r")?"
+                return all(re.fullmatch(allowed, line) for line in lines)
+            in_meta = mac = False
+            if "[sops]" in lines:  # ini
+                allowed = r"\s*([;#]\s*" + v + r")?|[^=\[\];#]+=\s*(" + v + r")?\s*"
+                for line in lines:
+                    if re.fullmatch(r"\[.*\]\s*", line):
+                        in_meta = line.strip() == "[sops]"
+                    elif in_meta:
+                        mac = mac or bool(re.fullmatch(r"mac\s*=\s*" + v, line))
+                    elif not re.fullmatch(allowed, line):
+                        return False
+                return mac
+            key = r"(?:\x22[^\x22]*\x22|\x27[^\x27]*\x27|[^\s#\x22\x27\[\]{}:-][^#\x22\x27\[\]{}:]*)"
+            leaf = r"(?: +(?:" + v + r"|\x22\x22|\x27\x27|\[\]|\{\}|null|~))?"
+            allowed = r"\s*|---|\s*#" + v + r"|\s*(?:- )*(?:" + key + r":" + leaf + r"|" + v + r"|-)\s*"
+            for line in lines:  # yaml
+                if in_meta and (not line.strip() or line[0] in " \t"):
+                    mac = mac or bool(re.fullmatch(r"\s+mac:\s*" + v, line))
+                    continue
+                in_meta = line.rstrip() == "sops:"
+                if not in_meta and not re.fullmatch(allowed, line):
+                    return False
+            return mac
+
+        m = pathlib.Path(".cape/manifest.yaml")
+        if not m.is_file():
+            sys.exit("FAIL: missing .cape/manifest.yaml")
+        text = m.read_text(encoding="utf-8")
+        if re.search(r"^lifecycle_stage:", text, re.M) and not re.search(r"^lifecycle_stage:[ \t]*([\"\x27]?)(fluid|hardening|production)\1[ \t]*(#.*)?$", text, re.M):
+            sys.exit("FAIL: .cape/manifest.yaml has an invalid lifecycle_stage (fluid|hardening|production)")
+        declared = re.search(r"^lifecycle_stage:[ \t]*([\"\x27]?)(fluid|hardening|production)\1[ \t]*(#.*)?$", text, re.M)
+        if declared and declared[2] != "fluid" and re.search(r"^\s+C9_ai_edits_repo:\s*true\b", text, re.M) and not re.search(r"^\s+C10_criterion_owner:\s*[\"\x27]?(human-codeowners|judge-agent|property-tests|external-oracle)\b", text, re.M):
+            sys.exit("FAIL: C10_criterion_owner must be set outside the fluid zone when C9_ai_edits_repo is true")
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+        if top.returncode != 0:
+            print("WARN: not a git repository; tracked-secrets check skipped")
+        else:
+            out = subprocess.check_output(["git", "-C", top.stdout.strip(), "ls-files", "-z"])
+            sens = r"(^|/)\.env([._-][^/]+)?$|(^|/)[^/]+\.env$|(^|/)\.envrc([._-][^/]+)?$|(^|/)\.?secrets$|(^|/)\.?secrets\.(ya?ml|json|env|toml|ini|txt)$|(^|/)\.?secrets/(?!.*\.(py|ts|tsx|js|jsx|mjs|go|rs|rb|java|kt|swift|md|mdx|html|css|snap)$|(.*/)?\.git(keep|ignore)$).+$"
+            safe = r"\.(example|sample|template|dist)(\.(ya?ml|json|toml|ini|env|txt))?$|\.d\.ts$"
+            named = [f for f in out.decode("utf-8", "surrogateescape").split("\0") if f and re.search(sens, f, re.I) and not re.search(safe, f, re.I)]
+            leaked = []
+            for f in named:
+                blob = subprocess.run(["git", "-C", top.stdout.strip(), "cat-file", "blob", ":" + f], capture_output=True)
+                if blob.returncode != 0 or not is_sops_encrypted(blob.stdout.decode("utf-8", "replace")):
+                    leaked.append(f)
+                else:
+                    print("SOPS-encrypted, accepted:", f)
+            if leaked:
+                sys.exit(f"FAIL: sensitive files tracked in git: {leaked}")
+        print("OK: cafe:fluid:check passed")
+        '
+
+  "cafe:harden":
+    desc: "CAFE Hardening gate — Fluid gate, AGENTS.md, criterion owner and project tests/linters"
+    deps: ["cafe:fluid:check"]
+    cmds:
+      - 'test -f AGENTS.md || (echo "FAIL: missing AGENTS.md" && exit 1)'
+      - |
+        python3 -c '
+        import pathlib, re, subprocess, sys
+        if subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True).returncode != 0:
+            sys.exit("FAIL: not a git repository: the tracked-secrets check cannot run")
+        text = pathlib.Path(".cape/manifest.yaml").read_text(encoding="utf-8")
+        if re.search(r"^\s+C9_ai_edits_repo:\s*true\b", text, re.M) and not re.search(r"^\s+C10_criterion_owner:\s*[\"\x27]?(human-codeowners|judge-agent|property-tests|external-oracle)\b", text, re.M):
+            sys.exit("FAIL: set C10_criterion_owner in .cape/manifest.yaml before leaving the fluid zone")
+        '
+      - "{{harden_cmd}}"
+
+  "cafe:gate":
+    desc: "CAFE Production gate — Hardening gate, answered triggers, graduation rule and the release checks you set in this task"
+    deps: ["cafe:harden"]
+    cmds:
+      - |
+        python3 -c '
+        import pathlib, re, sys
+        text = pathlib.Path(".cape/manifest.yaml").read_text(encoding="utf-8")
+        keys = "cape_version generated state tier2_active guardrails_capeai instruction_targets".split()
+        errors = ["missing " + key + ":" for key in keys if not re.search("^" + key + ":", text, re.M)]
+        block = re.search(r"^state:[ \t]*(?:#.*)?\n((?:(?:[ \t]+.*|[ \t]*(?:#.*)?)(?:\n|$))*)", text, re.M)
+        answers = dict(re.findall(r"^[ \t]+(C\d+_\w+):[ \t]*([^#\n]*)", block[1] if block else "", re.M))
+        required = """C1_network_production_thirdparty C2_unsupervised C3_distributed_retries C4_exposes_api
+            C5_complex_domain C6_cloud_native C7_controlled_release C8_high_rollback_decision C9_ai_edits_repo
+            C10_criterion_owner C11_supplychain_regulated_or_ai_components""".split()
+        values = {
+            "C10_criterion_owner": "human-codeowners|judge-agent|property-tests|external-oracle|null|~|",
+            "C12_scale_tier": "S0|S1|S2",
+            "C13_ui_surface": "none|analytical|glanceable",
+        }
+        for key in dict.fromkeys(required + list(values)):
+            if key not in answers:
+                if key in required:
+                    errors.append("state does not answer " + key)
+                continue
+            value = answers[key].strip()
+            if key in values and len(value) > 1 and value[0] == value[-1] and value[0] in "\x22\x27":
+                value = value[1:-1]
+            if not re.fullmatch(values.get(key, "true|false"), value):
+                errors.append("invalid " + key)
+        if re.search(r"^agentic_maturity:[ \t]*([\x22\x27]?)citizen\1[ \t]*(#.*)?$", text, re.M):
+            signals = [key for key in (required[0], required[1], required[10]) if answers.get(key, "").strip() == "true"]
+            if signals:
+                errors.append("a citizen project with " + ", ".join(signals) + " true cannot go to production: run graduate")
+        if errors:
+            sys.exit("FAIL: .cape/manifest.yaml: " + "; ".join(errors))
+        '
+      - "{{gate_cmd}}"

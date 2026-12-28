@@ -1,0 +1,93 @@
+{
+  "cape_version": "2026.7",
+  "scenario": "brownfield",
+  "context": {
+    "C1": true,
+    "C2": true,
+    "C3": false,
+    "C4": true,
+    "C6": true,
+    "C7": false,
+    "C8": false,
+    "C9": true,
+    "C10": "human-codeowners",
+    "C11": false,
+    "C12": "S1",
+    "C13": "none",
+    "lifecycle_stage": "production",
+    "agentic_maturity": "M2",
+    "assumptions": ["C5 (complex domain) answered \"I don't know\" - treated as not applicable"]
+  },
+  "drift": {
+    "manifest_date": "2026-07-22",
+    "manifest_path": "AGENTS.md",
+    "flipped": ["C1", "C4"],
+    "activates": ["Tier 2 · Security by Design", "Tier 2 · Explicit, Versioned Contracts"],
+    "manifest_version": "2026.3",
+    "current_version": "2026.7",
+    "stable_layer_delta": [
+      "CAPE-G-08 Bill-of-Materials Integrity - guardrail added in 2026.5 and expanded to agent skills/MCP servers in 2026.6",
+      "CAPE-T1-03 Single Source of Truth - derived-artifact integrity clarified in 2026.6",
+      "Tier 1 principles and fluid-zone exception - added to the stable layer in 2026.7",
+      "Ecosystem triggers (C11-C13, lifecycle_stage, agentic_maturity) - tracked in .cape/manifest.yaml"
+    ],
+    "placement": [
+      "Manifest embedded in AGENTS.md (legacy) - move to .cape/manifest.yaml, add instruction_targets [AGENTS.md], leave a one-line pointer"
+    ],
+    "action": "State delta: add Security by Design + Explicit, Versioned Contracts to the conditional layer. Version delta: regenerate the cape:begin/cape:end region from rev 2026.7 (adds the Tier 1 principles, the fluid-zone exception, CAPE-G-08, derived-artifact integrity, C11-C13, lifecycle_stage, agentic_maturity). Placement: move the manifest to .cape/manifest.yaml. Then reconcile the manifest once: new generated date, cape_version 2026.7."
+  },
+  "scope": {
+    "read": [
+      "AGENTS.md",
+      ".github/workflows/",
+      "src/api/",
+      "src/gateway/",
+      "pyproject.toml",
+      "CODEOWNERS"
+    ],
+    "skipped_reason": "progressive disclosure - tests/, migrations and vendored code not scanned"
+  },
+  "findings": [
+    {
+      "severity": "blocking",
+      "code": "CAPE-T1-06",
+      "principle": "Tier 1 · Fail Fast",
+      "evidence": "src/api/routes.py:40-58 - request body parsed with dict(request.json) and read via .get(); a missing `amount` silently becomes 0",
+      "correction": "Add a Pydantic CreateInvoiceRequest model so the route rejects malformed input with 422 (~15 lines, one file)",
+      "effort": "low"
+    },
+    {
+      "severity": "high",
+      "code": "CAPE-G-01",
+      "principle": "CAPE4AI · Verification Before Generation",
+      "evidence": "No test owns the invoice-total calculation (src/domain/totals.py); CODEOWNERS covers /src/api/ only",
+      "correction": "Add `/src/domain/ @acme/finance` to CODEOWNERS and a human-owned golden-value test tests/domain/test_totals.py",
+      "effort": "medium"
+    },
+    {
+      "severity": "high",
+      "code": "CAPE-T2-09",
+      "principle": "Tier 2 · Security by Design",
+      "evidence": "Stripe secret echoed in a debug log at src/gateway/stripe.py:22; no secret scanning in CI",
+      "correction": "Remove the debug log line; add gitleaks to the CI workflow. A secrets manager stays a suggestion, not blocking",
+      "effort": "low"
+    },
+    {
+      "severity": "medium",
+      "code": "CAPE-T2-08",
+      "principle": "Tier 2 · Explicit, Versioned Contracts",
+      "evidence": "Public routes mounted under / with no version prefix and no schema export; clients pin nothing",
+      "correction": "Mount the router under /v1 and commit the generated OpenAPI document to contracts/openapi.v1.json in CI",
+      "effort": "medium"
+    },
+    {
+      "severity": "medium",
+      "code": "CAPE-T3-06",
+      "principle": "Tier 3 · Machine-Readable Repository Map",
+      "evidence": "48 source files across 4 internal modules (C12 = S1 with C9 = true), but no structural repo index exists for targeted agent navigation",
+      "correction": "Generate a deterministic structural repo index in CI so AI agents locate blast radius without full-tree scans",
+      "effort": "low"
+    }
+  ],
+  "next_step": "Fix Finding 1 - add the CreateInvoiceRequest Pydantic model in src/api/routes.py (blocking, low effort). Then apply the drift delta: regenerate the cape:begin/cape:end region from rev 2026.7, add Security by Design + Explicit, Versioned Contracts to the conditional layer, and reconcile .cape/manifest.yaml (date + cape_version 2026.7)."
+}

@@ -1,0 +1,2957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("caae_color_scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch {}
+    (function () {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qLang = (params.get("lang") || "").toLowerCase();
+        const savedLang = localStorage.getItem("caae_lang");
+        const navLang = (
+          (navigator.languages && navigator.languages[0]) ||
+          navigator.language ||
+          "en"
+        ).toLowerCase();
+        let lang = navLang.startsWith("pt") ? "pt" : "en";
+        if (qLang === "en" || qLang === "us" || qLang === "en-us") {
+          lang = "en";
+        } else if (qLang === "pt" || qLang === "pt-br") {
+          lang = "pt";
+        } else if (savedLang === "en" || savedLang === "pt") {
+          lang = savedLang;
+        }
+        document.documentElement.setAttribute("data-lang", lang);
+        document.documentElement.setAttribute("lang", lang === "pt" ? "pt-BR" : "en");
+      } catch {
+        document.documentElement.setAttribute("data-lang", "en");
+      }
+    })();
+  </script>
+  <title>CAAE — Context-Aware Agentic Engineering (CAFE · CAPE · SHAPE · CASE)</title>
+  <link rel="alternate" type="text/markdown" href="./llms.txt" title="CAAE AI Agent Install Protocol">
+  <meta name="description" content="Start loose in fluid with CAFE. When you harden, CAPE evaluates your repository and writes context-proportioned guardrails into AGENTS.md. SHAPE, CASE, and Concretizations are optional standalone extensions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./case-tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    /* Bilingual toggle via root data-lang attribute (zero flash, zero DOM rewrite) */
+    html[data-lang="pt"] [lang-en] { display: none !important; }
+    html[data-lang="en"] [lang-pt] { display: none !important; }
+
+    :root {
+      --m-cape: var(--case-accent-primary);
+      --m-shape: var(--case-accent-success);
+      --m-cafe: var(--case-accent-warning);
+      --m-case: var(--case-accent-purple);
+      --m-conc: color-mix(in oklch, var(--case-accent-primary) 45%, var(--case-accent-success));
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--case-surface-base);
+      color: var(--case-text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, var(--case-accent-primary-bg) 0%, transparent 58%),
+        linear-gradient(var(--case-grid-dot) 1px, transparent 1px),
+        linear-gradient(90deg, var(--case-grid-dot) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    .container {
+      max-inline-size: 1200px;
+      margin-inline: auto;
+      padding-inline: 24px;
+      inline-size: 100%;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+    }
+
+    a {
+      color: var(--case-accent-primary);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    pre:focus-visible,
+    .table-wrapper:focus-visible {
+      outline: 2.5px solid var(--case-accent-primary);
+      outline-offset: 2px;
+      border-radius: 5px;
+    }
+
+    .skip-link {
+      position: absolute;
+      inset-inline-start: -9999px;
+      inset-block-start: 8px;
+      z-index: 40;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-strong);
+      color: var(--case-text-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      inset-inline-start: 12px;
+    }
+
+    /* Sticky Header */
+    header.site-header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+      background: color-mix(in oklch, var(--case-surface-base) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-block-end: 1px solid var(--case-border-subtle);
+    }
+    .header-inner {
+      padding-block: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--case-text-primary);
+    }
+    .brand-group svg {
+      inline-size: 34px;
+      block-size: 34px;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-badge {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--case-accent-primary-bg);
+      border: 1px solid var(--case-border-accent);
+      color: var(--case-accent-primary);
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--case-text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--case-text-primary);
+    }
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .control-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-inline-size: 32px;
+      min-block-size: 32px;
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-subtle);
+      color: var(--case-text-secondary);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .control-btn:hover,
+    .control-btn:focus-visible {
+      background: var(--case-surface-overlay);
+      border-color: var(--case-border-strong);
+      color: var(--case-text-primary);
+    }
+    .control-btn svg {
+      inline-size: 14px;
+      block-size: 14px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Copy Button (Modern Web Guidance Invoker Command + Accessible Live Bubble) */
+    .copy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .copy-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-inline-size: 28px;
+      min-block-size: 28px;
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-subtle);
+      color: var(--case-text-secondary);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .copy-button:hover,
+    .copy-button:focus-visible {
+      color: var(--case-text-primary);
+      background: var(--case-surface-overlay);
+      border-color: var(--case-border-strong);
+    }
+    .copy-button svg {
+      inline-size: 13px;
+      block-size: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .copy-button .icon-check { display: none; }
+    .copy-button[data-copied] {
+      border-color: var(--case-accent-success);
+      color: var(--case-accent-success);
+    }
+    .copy-button[data-copied] .icon-copy { display: none; }
+    .copy-button[data-copied] .icon-check { display: inline-block; }
+    .copy-button[data-failed] {
+      border-color: var(--case-accent-danger);
+      color: var(--case-accent-danger);
+    }
+    .tip {
+      position: absolute;
+      inset-block-end: calc(100% + 6px);
+      inset-inline-end: 0;
+      background: var(--case-surface-overlay);
+      border: 1px solid var(--case-border-strong);
+      color: var(--case-text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .copy-button[data-copied] + .tip,
+    .copy-button[data-failed] + .tip {
+      opacity: 1;
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: 60px 36px;
+      text-align: center;
+      max-inline-size: 900px;
+      margin-inline: auto;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-subtle);
+      box-shadow: var(--case-shadow);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--case-text-secondary);
+      margin-block-end: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .hero-pill-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--case-accent-success);
+      flex-shrink: 0;
+    }
+    .hero-pill code {
+      color: var(--case-accent-primary);
+      font-size: 0.75rem;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.6vw, 3.35rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      margin-block-end: 18px;
+      color: var(--case-text-primary);
+    }
+    .hl {
+      color: var(--case-accent-primary);
+    }
+    .lead {
+      font-size: clamp(1.02rem, 1.8vw, 1.14rem);
+      color: var(--case-text-secondary);
+      margin: 0 auto 28px;
+      max-inline-size: 760px;
+      line-height: 1.65;
+    }
+    .lead strong {
+      color: var(--case-text-primary);
+      font-weight: 700;
+    }
+    .lead code {
+      background: var(--case-surface-code);
+      border: 1px solid var(--case-border-subtle);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--case-text-primary);
+    }
+
+    .install-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .install-box {
+      background: var(--case-surface-code);
+      border: 1px solid var(--case-border-subtle);
+      border-radius: 10px;
+      padding: 9px 12px 9px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      max-inline-size: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .install-box .cmd-prompt {
+      color: var(--case-text-tertiary);
+      user-select: none;
+    }
+    .install-box code {
+      color: var(--case-text-primary);
+      word-break: break-all;
+    }
+    .install-caption {
+      font-size: 0.8125rem;
+      color: var(--case-text-tertiary);
+      max-inline-size: 720px;
+    }
+    .install-alt {
+      margin-block-start: 4px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--case-surface-subtle);
+      border: 1px dashed var(--case-border-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 0.78rem;
+      color: var(--case-text-secondary);
+      max-inline-size: 100%;
+    }
+    .install-alt code {
+      color: var(--case-text-primary);
+      background: var(--case-surface-code);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--case-border-subtle);
+      word-break: break-all;
+    }
+    .hero-shortcut {
+      font-size: 0.8rem;
+      color: var(--case-text-secondary);
+    }
+    .hero-shortcut code {
+      background: var(--case-surface-code);
+      border: 1px solid var(--case-border-subtle);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--case-text-primary);
+    }
+    .hero-actions {
+      margin-block-start: 22px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 20px;
+      border-radius: 9px;
+      border: 1px solid var(--case-border-strong);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--case-text-primary);
+      background: var(--case-surface-raised);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--case-surface-overlay);
+    }
+    .btn.primary {
+      background: var(--case-accent-primary);
+      border-color: var(--case-accent-primary);
+      color: var(--case-surface-base);
+    }
+    .btn.primary:hover {
+      background: color-mix(in oklch, var(--case-accent-primary) 88%, var(--case-text-primary));
+    }
+
+    /* Section scaffolding */
+    section.sec {
+      padding-block: 56px 0;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-block-end: 20px;
+    }
+    .eyebrow {
+      font: 600 0.72rem var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--case-accent-primary);
+      margin-block-end: 6px;
+    }
+    h2 {
+      font-size: clamp(1.45rem, 2.5vw, 1.8rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-block-end: 6px;
+    }
+    .sub {
+      color: var(--case-text-secondary);
+      max-inline-size: 720px;
+      font-size: 0.95rem;
+    }
+    .sub strong {
+      color: var(--case-text-primary);
+    }
+    .pill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--case-text-secondary);
+      background: var(--case-surface-code);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--case-border-subtle);
+      white-space: nowrap;
+    }
+    .cap {
+      font-size: 0.82rem;
+      color: var(--case-text-tertiary);
+      margin-block-start: 8px;
+    }
+
+    /* 01 · Demo & Real Artifact Previews */
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .demo-grid > * {
+      min-inline-size: 0;
+    }
+    @media (max-width: 880px) {
+      .demo-grid { grid-template-columns: 1fr; }
+    }
+    /* Modern Simulated Terminal (CASE dark-slate OKLCH palette, zero pure #000/#FFF) */
+    .term-window {
+      --term-bg: oklch(0.180 0.012 250);
+      --term-bg-sheen: oklch(0.215 0.015 250 / 0.55);
+      --term-chrome: oklch(0.230 0.016 250);
+      --term-chrome-hover: oklch(0.275 0.018 250);
+      --term-border: oklch(0.360 0.016 250);
+      --term-border-strong: oklch(0.490 0.018 250);
+      --term-fg: oklch(0.900 0.008 250);
+      --term-fg-muted: oklch(0.760 0.010 250);
+      --term-fg-dim: oklch(0.680 0.010 250);
+      --term-blue: oklch(0.720 0.080 240);
+      --term-blue-bg: oklch(0.720 0.080 240 / 0.16);
+      --term-green: oklch(0.720 0.090 145);
+      --term-green-bg: oklch(0.720 0.090 145 / 0.15);
+      --term-amber: oklch(0.720 0.090 75);
+      --term-amber-bg: oklch(0.720 0.090 75 / 0.15);
+      --term-red: oklch(0.700 0.110 25);
+      --term-red-bg: oklch(0.700 0.110 25 / 0.16);
+      --term-purple: oklch(0.720 0.090 300);
+      --term-purple-bg: oklch(0.720 0.090 300 / 0.15);
+      --term-shadow:
+        0 18px 40px -18px oklch(0.200 0.015 60 / 0.28),
+        0 2px 8px oklch(0.200 0.015 60 / 0.10);
+
+      display: flex;
+      flex-direction: column;
+      background: var(--term-bg);
+      border: 1px solid var(--term-border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--term-shadow);
+      color: var(--term-fg);
+      font-family: var(--font-mono);
+      min-inline-size: 0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .term-window {
+        --term-shadow: none;
+        border-color: var(--term-border-strong);
+      }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .term-window {
+      --term-shadow: none;
+      border-color: var(--term-border-strong);
+    }
+
+    .term-bar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--term-chrome);
+      border-block-end: 1px solid var(--term-border);
+      font-size: 0.72rem;
+      line-height: 1;
+      color: var(--term-fg-muted);
+    }
+    .term-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .term-dots i {
+      inline-size: 10px;
+      block-size: 10px;
+      border-radius: 50%;
+      display: block;
+    }
+    .term-dots i:nth-child(1) { background: var(--term-red); }
+    .term-dots i:nth-child(2) { background: var(--term-amber); }
+    .term-dots i:nth-child(3) { background: var(--term-green); }
+
+    .term-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-inline-size: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--term-fg-muted);
+      font-weight: 500;
+    }
+    .term-branch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: var(--term-purple-bg);
+      color: var(--term-purple);
+      font-size: 0.68rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .term-stage {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border: 1px solid var(--term-green);
+      background: var(--term-green-bg);
+      color: var(--term-green);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .term-stage::before {
+      content: "";
+      inline-size: 6px;
+      block-size: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .term-stage[data-stage="fluid"] {
+      border-color: var(--term-amber);
+      background: var(--term-amber-bg);
+      color: var(--term-amber);
+    }
+    .term-stage[data-stage="hardening"] {
+      border-color: var(--term-purple);
+      background: var(--term-purple-bg);
+      color: var(--term-purple);
+    }
+    .term-stage[data-stage="cape"] {
+      border-color: var(--term-blue);
+      background: var(--term-blue-bg);
+      color: var(--term-blue);
+    }
+    .term-stage[data-stage="wired"] {
+      border-color: var(--term-green);
+      background: var(--term-green-bg);
+      color: var(--term-green);
+    }
+
+    .term-body {
+      position: relative;
+      flex: 0 0 372px;
+      block-size: 372px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 18px 18px;
+      font-size: 0.775rem;
+      line-height: 1.65;
+      background-image: linear-gradient(180deg, var(--term-bg-sheen) 0%, transparent 46px);
+      overflow-wrap: anywhere;
+      scrollbar-width: thin;
+      scrollbar-color: var(--term-border-strong) transparent;
+    }
+    @media (max-width: 640px) {
+      .term-body {
+        flex-basis: 340px;
+        block-size: 340px;
+        padding: 14px;
+        font-size: 0.73rem;
+      }
+      .term-title-path { display: none; }
+    }
+    .term-body::-webkit-scrollbar { inline-size: 8px; }
+    .term-body::-webkit-scrollbar-track { background: transparent; }
+    .term-body::-webkit-scrollbar-thumb {
+      background: var(--term-border);
+      border-radius: 9999px;
+      border: 2px solid var(--term-bg);
+    }
+    .term-body:focus-visible {
+      outline: 2px solid var(--term-blue);
+      outline-offset: -2px;
+    }
+
+    .term-scene {
+      margin-block-end: 14px;
+    }
+    .term-scene:last-child {
+      margin-block-end: 0;
+    }
+    .term-cmd {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      column-gap: 7px;
+      color: var(--term-fg);
+      font-weight: 500;
+    }
+    .term-prompt {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .term-path { color: var(--term-blue); font-weight: 600; }
+    .term-git { color: var(--term-purple); font-weight: 500; }
+    .term-chev { color: var(--term-green); font-weight: 700; }
+    .term-typed { color: var(--term-fg); font-weight: 600; }
+
+    .term-caret {
+      display: inline-block;
+      inline-size: 0.52em;
+      block-size: 1.05em;
+      background: var(--term-green);
+      vertical-align: -0.16em;
+      margin-inline-start: 2px;
+      border-radius: 1px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .term-caret {
+        animation: term-blink 1.06s step-end infinite;
+      }
+      .term-window[data-paused="true"] .term-caret {
+        animation-play-state: paused;
+        opacity: 0.85;
+      }
+      .term-out {
+        animation: term-line-in 0.22s ease-out both;
+      }
+      .term-spin {
+        animation: term-spin 0.85s linear infinite;
+      }
+    }
+    @keyframes term-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes term-line-in {
+      from { opacity: 0; translate: 0 4px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+    @keyframes term-spin {
+      to { rotate: 360deg; }
+    }
+
+    .term-out {
+      margin-block-start: 3px;
+      padding-inline-start: 16px;
+      border-inline-start: 2px solid var(--term-border);
+      color: var(--term-fg-muted);
+    }
+    .term-out[data-tone="ok"] { border-inline-start-color: oklch(0.720 0.090 145 / 0.55); }
+    .term-out[data-tone="warn"] { border-inline-start-color: oklch(0.720 0.090 75 / 0.55); }
+    .term-out[data-tone="err"] { border-inline-start-color: oklch(0.700 0.110 25 / 0.65); }
+    .term-out[data-tone="info"] { border-inline-start-color: oklch(0.720 0.080 240 / 0.55); }
+    .term-out[data-tone="ask"] {
+      border-inline-start-color: var(--term-blue);
+      color: var(--term-fg);
+      font-weight: 600;
+    }
+
+    .term-ok { color: var(--term-green); font-weight: 700; }
+    .term-dim { color: var(--term-fg-dim); }
+    .term-accent { color: var(--term-blue); font-weight: 600; }
+    .term-strong { color: var(--term-fg); font-weight: 700; }
+
+    .term-badge {
+      display: inline-block;
+      padding: 0 5px;
+      margin-inline-end: 5px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+    }
+    .term-badge[data-sev="zone"] {
+      color: var(--term-amber);
+      background: var(--term-amber-bg);
+      border-color: oklch(0.720 0.090 75 / 0.45);
+    }
+    .term-badge[data-sev="blocking"] {
+      color: var(--term-red);
+      background: var(--term-red-bg);
+      border-color: oklch(0.700 0.110 25 / 0.45);
+    }
+    .term-badge[data-sev="high"] {
+      color: var(--term-amber);
+      background: var(--term-amber-bg);
+      border-color: oklch(0.720 0.090 75 / 0.45);
+    }
+    .term-badge[data-sev="medium"] {
+      color: var(--term-blue);
+      background: var(--term-blue-bg);
+      border-color: oklch(0.720 0.080 240 / 0.45);
+    }
+
+    .term-thinking {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-block-start: 4px;
+      padding-inline-start: 16px;
+      color: var(--term-fg-dim);
+      font-style: italic;
+    }
+    .term-spin {
+      display: inline-block;
+      inline-size: 11px;
+      block-size: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--term-border-strong);
+      border-block-start-color: var(--term-blue);
+      flex-shrink: 0;
+    }
+
+    /* Terminal statusbar & interactive controls */
+    .term-foot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px 10px;
+      background: var(--term-chrome);
+      border-block-start: 1px solid var(--term-border);
+    }
+    .term-progress {
+      position: absolute;
+      inset-block-start: -1px;
+      inset-inline: 0;
+      block-size: 2px;
+      background: var(--term-blue);
+      transform-origin: left center;
+      transform: scaleX(1);
+      transition: transform 0.35s ease, background-color 0.25s ease;
+    }
+    .term-steps {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .term-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-inline-start: auto;
+    }
+    .term-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-inline-size: 28px;
+      min-block-size: 28px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--term-border);
+      background: var(--term-bg);
+      color: var(--term-fg-muted);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .term-btn:hover {
+      background: var(--term-chrome-hover);
+      border-color: var(--term-border-strong);
+      color: var(--term-fg);
+    }
+    .term-btn:focus-visible {
+      outline: 2px solid var(--term-blue);
+      outline-offset: 2px;
+    }
+    .term-btn[data-active="true"] {
+      background: var(--term-blue-bg);
+      border-color: var(--term-blue);
+      color: var(--term-blue);
+    }
+    .term-btn svg {
+      inline-size: 11px;
+      block-size: 11px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .term-counter {
+      font-size: 0.7rem;
+      color: var(--term-fg-dim);
+      padding-inline: 3px;
+      min-inline-size: 2.6ch;
+      text-align: end;
+    }
+    details.artifact-card[data-synced="true"] {
+      border-color: var(--case-accent-primary);
+    }
+
+    .artifacts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-inline-size: 0;
+    }
+    details.artifact-card {
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--case-shadow);
+      overflow: hidden;
+      min-inline-size: 0;
+    }
+    details.artifact-card summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--case-text-primary);
+    }
+    details.artifact-card summary::-webkit-details-marker { display: none; }
+    details.artifact-card summary::before {
+      content: "▸";
+      content: "▸" / "";
+      display: inline-block;
+      color: var(--case-accent-primary);
+      transition: rotate 0.18s ease;
+    }
+    details.artifact-card[open] > summary::before {
+      rotate: 90deg;
+    }
+    details.artifact-card summary .art-meta {
+      margin-inline-start: auto;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--case-text-tertiary);
+    }
+    details.artifact-card::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+    details.artifact-card:not([open])::details-content {
+      block-size: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      details.artifact-card::details-content {
+        transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete;
+      }
+    }
+    .artifact-body {
+      border-block-start: 1px solid var(--case-border-subtle);
+      padding: 12px;
+      background: var(--case-surface-subtle);
+    }
+    .manifest-pre,
+    .artifact-pre {
+      background: var(--case-surface-code);
+      border: 1px solid var(--case-border-subtle);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      line-height: 1.55;
+      color: var(--case-text-primary);
+      overflow-x: auto;
+      max-block-size: 290px;
+    }
+    .manifest-pre .yml-comment,
+    .artifact-pre .yml-comment { color: var(--case-text-tertiary); }
+    .manifest-pre .yml-key,
+    .artifact-pre .yml-key { color: var(--case-accent-primary); font-weight: 600; }
+    .manifest-pre .yml-val,
+    .artifact-pre .yml-val { color: var(--case-accent-success); }
+    .artifact-pre .yml-warn { color: var(--case-accent-warning); font-weight: 600; }
+
+    /* 02 · Periodic Map */
+    .zones {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-block-end: 10px;
+    }
+    .zones li {
+      background: color-mix(in oklch, var(--m-cafe) 10%, var(--case-surface-raised));
+      border: 1px solid var(--case-border-strong);
+      border-block-start: 4px solid var(--m-cafe);
+      padding: 10px 16px 10px 26px;
+      margin-inline-start: -8px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%);
+    }
+    .zones li:first-child {
+      margin-inline-start: 0;
+      padding-inline-start: 14px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+    }
+    .zones b {
+      display: block;
+      color: var(--m-cafe);
+      font-size: 0.92rem;
+    }
+    .zones span {
+      font-size: 0.82rem;
+      color: var(--case-text-secondary);
+      line-height: 1.45;
+    }
+    @media (max-width: 680px) {
+      .zones { grid-template-columns: 1fr; gap: 6px; }
+      .zones li, .zones li:first-child { clip-path: none; margin: 0; padding-inline-start: 14px; border-radius: 8px; }
+    }
+
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      margin-block: 14px 10px;
+    }
+    .lbl {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--case-text-tertiary);
+      margin-inline-end: 6px;
+    }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--case-border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .seg button,
+    .chip {
+      font: 600 0.78rem var(--font-sans);
+      border: 0;
+      background: var(--case-surface-raised);
+      color: var(--case-text-primary);
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .seg button[aria-pressed="true"],
+    .chip[aria-pressed="true"] {
+      background: var(--case-text-primary);
+      color: var(--case-surface-base);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .chip {
+      border: 1px solid var(--case-border-strong);
+      border-radius: 999px;
+      border-inline-start: 9px solid var(--m);
+    }
+    [data-mod="CAPE"] { --m: var(--m-cape); }
+    [data-mod="SHAPE"] { --m: var(--m-shape); }
+    [data-mod="CAFE"] { --m: var(--m-cafe); }
+    [data-mod="CASE"] { --m: var(--m-case); }
+    [data-mod="CONC"] { --m: var(--m-conc); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.78rem;
+      color: var(--case-text-secondary);
+      margin-block-end: 12px;
+    }
+    .legend i {
+      display: inline-block;
+      inline-size: 11px;
+      block-size: 11px;
+      border-radius: 3px;
+      margin-inline-end: 5px;
+      vertical-align: -1px;
+      background: var(--m);
+    }
+
+    /* Low tints (12% T1 / 9% G / 6% T2 / 3% T3 & X) keep cell text readable in both polarities */
+    .cell {
+      position: relative;
+      background: color-mix(in oklch, var(--m) var(--tint, 6%), var(--case-surface-raised));
+      border: 1px solid var(--case-border-strong);
+      border-block-start: 4px solid var(--m);
+      border-radius: 6px;
+      padding: 4px 6px 6px;
+      text-align: start;
+      font: inherit;
+      color: var(--case-text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      min-block-size: 76px;
+      min-inline-size: 0;
+    }
+    .cell:hover {
+      background: var(--case-surface-overlay);
+    }
+    .cell[aria-expanded="true"] {
+      outline: 2.5px solid var(--m);
+      outline-offset: 1px;
+    }
+    .cell .n {
+      font: 0.61rem var(--font-mono);
+      color: var(--case-text-secondary);
+    }
+    .cell .s {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--m);
+      line-height: 1.12;
+      margin-block: 1px;
+    }
+    .cell .t {
+      font-size: 0.62rem;
+      line-height: 1.16;
+      letter-spacing: -0.015em;
+      margin-block-start: auto;
+      overflow-wrap: break-word;
+      hyphens: auto;
+      color: var(--case-text-primary);
+    }
+    .cell[data-g="T1"] { --tint: 12%; }
+    .cell[data-g="G"]  { --tint: 9%; }
+    .cell[data-g="T2"],
+    .cell[data-g="E"]  { --tint: 6%; }
+    .cell[data-g="T3"] { --tint: 3%; }
+    .cell[data-g="X"] {
+      border-block-start-style: dashed;
+      --tint: 3%;
+    }
+    .cell[data-g="X"] .s::before {
+      content: "✕ ";
+      content: "✕ " / "";
+      font-size: 0.78rem;
+    }
+
+    .ghost {
+      border: 1px dashed var(--case-border-subtle);
+      border-radius: 6px;
+      min-block-size: 76px;
+      opacity: 0.45;
+    }
+    .dim { opacity: 0.22; }
+    .hide { display: none !important; }
+    .focus-on .cell:not(.on),
+    .focus-on .ghost { opacity: 0.14; }
+
+    .ptable-scroll { overflow-x: auto; padding-block-end: 4px; }
+    .ptable {
+      display: grid;
+      grid-template-columns: repeat(14, minmax(66px, 1fr));
+      gap: 4px;
+      min-inline-size: 940px;
+    }
+    .ptable .fl {
+      grid-column: 1 / -1;
+      font: 600 0.7rem var(--font-mono);
+      letter-spacing: 0.05em;
+      color: var(--case-text-secondary);
+      margin-block-start: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .blocks {
+      display: none;
+      flex-wrap: wrap;
+      gap: 16px 18px;
+      align-items: flex-start;
+    }
+    .block {
+      flex: 0 1 auto;
+      inline-size: calc(var(--c) * 86px + (var(--c) - 1) * 5px);
+      max-inline-size: 100%;
+    }
+    .block h3 {
+      margin-block-end: 6px;
+      font-size: 0.94rem;
+      color: var(--m);
+    }
+    .block h3 span {
+      font-weight: 500;
+      color: var(--case-text-secondary);
+      font-size: 0.76rem;
+      margin-inline-start: 6px;
+    }
+    .block .cells {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+      gap: 5px;
+    }
+    .block .grp {
+      grid-column: 1 / -1;
+      font: 600 0.68rem var(--font-mono);
+      color: var(--case-text-tertiary);
+      margin: 4px 0 -1px;
+    }
+    .ext-sep {
+      flex: 1 0 100%;
+      border-block-start: 2px dashed var(--case-border-strong);
+      font: 600 0.7rem var(--font-mono);
+      color: var(--case-text-secondary);
+      padding-block-start: 4px;
+    }
+    @media (max-width: 1020px) {
+      .ptable-scroll { display: none; }
+      .blocks { display: flex; }
+    }
+
+    #pop {
+      margin-block-start: 14px;
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-strong);
+      border-inline-start: 4px solid var(--pop-accent, var(--case-accent-primary));
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-block-size: 68px;
+      box-shadow: var(--case-shadow);
+    }
+    .pop-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-block-end: 4px;
+    }
+    .pop-code {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--case-surface-code);
+      border: 1px solid var(--case-border-subtle);
+      color: var(--pop-accent, var(--case-accent-primary));
+    }
+    .pop-role {
+      font-size: 0.78rem;
+      color: var(--case-text-tertiary);
+    }
+    .pop-desc {
+      font-size: 0.9rem;
+      color: var(--case-text-secondary);
+    }
+    .pop-link {
+      margin-inline-start: 8px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .pop-link:hover { text-decoration: underline; }
+
+    /* 03 · Guide */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      list-style: none;
+      counter-reset: step;
+    }
+    .steps li {
+      counter-increment: step;
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-subtle);
+      border-block-start: 4px solid var(--m);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--case-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+    .steps li::before {
+      content: counter(step);
+      display: inline-grid;
+      place-items: center;
+      inline-size: 26px;
+      block-size: 26px;
+      border-radius: 50%;
+      background: var(--m);
+      color: var(--case-surface-base);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+    .steps h3 { font-size: 1rem; }
+    .steps p { color: var(--case-text-secondary); font-size: 0.88rem; }
+    .step-codes {
+      margin-block-start: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .steps code,
+    .expect code,
+    .alt code {
+      background: var(--case-surface-code);
+      border: 1px solid var(--case-border-subtle);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--case-text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    details.alt {
+      margin-block-start: 14px;
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-subtle);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    details.alt summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    details.alt summary::-webkit-details-marker { display: none; }
+    details.alt summary::before {
+      content: "▸";
+      content: "▸" / "";
+      color: var(--case-accent-primary);
+      transition: rotate 0.18s ease;
+    }
+    details.alt[open] > summary::before {
+      rotate: 90deg;
+    }
+    details.alt p {
+      color: var(--case-text-secondary);
+      font-size: 0.9rem;
+      margin-block-start: 10px;
+    }
+
+    .expect {
+      margin-block-start: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .expect div {
+      border-inline-start: 3px solid var(--case-border-strong);
+      padding-inline-start: 14px;
+      color: var(--case-text-secondary);
+      font-size: 0.89rem;
+    }
+    .expect b { color: var(--case-text-primary); }
+
+    /* Responsive Table (Modern Web Guidance @container pattern) */
+    .table-wrapper {
+      margin-block-start: 24px;
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--case-shadow);
+    }
+    table.use {
+      border-collapse: separate;
+      border-spacing: 0;
+      inline-size: 100%;
+      font-size: 0.88rem;
+      text-align: start;
+    }
+    table.use caption {
+      text-align: start;
+      padding: 12px 16px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--case-text-tertiary);
+    }
+    .use th,
+    .use td {
+      border-block-end: 1px solid var(--case-border-subtle);
+      padding: 11px 16px;
+      text-align: start;
+      vertical-align: top;
+    }
+    .use thead th {
+      background: var(--case-surface-overlay);
+      color: var(--case-text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .use tbody tr:last-child th,
+    .use tbody tr:last-child td {
+      border-block-end: none;
+    }
+    .use tbody th {
+      font-weight: 500;
+      color: var(--case-text-primary);
+    }
+    .use tbody td {
+      color: var(--case-text-secondary);
+      white-space: nowrap;
+    }
+    .use tbody td b { color: var(--m); }
+    @container (width < 580px) {
+      table.use, table.use caption, table.use thead, table.use tbody, table.use tr, table.use th, table.use td {
+        display: block;
+      }
+      table.use thead { display: none; }
+      table.use tbody tr {
+        border-block-end: 1px solid var(--case-border-subtle);
+        padding: 10px 14px;
+      }
+      table.use tbody th, table.use tbody td {
+        border: none;
+        padding: 3px 0;
+        white-space: normal;
+      }
+    }
+
+    /* 04 · Extensions */
+    .ext-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .ext-card {
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-subtle);
+      border-block-start: 4px solid var(--m);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--case-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-inline-size: 0;
+    }
+    .ext-card h3 {
+      color: var(--m);
+      font-size: 1.05rem;
+      margin-block-end: 4px;
+    }
+    .ext-card p {
+      color: var(--case-text-secondary);
+      font-size: 0.88rem;
+    }
+    .ext-cmd {
+      background: var(--case-surface-code);
+      border: 1px solid var(--case-border-subtle);
+      border-radius: 8px;
+      padding: 6px 8px 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+    }
+    .ext-cmd code {
+      overflow-x: auto;
+      white-space: nowrap;
+      color: var(--case-text-primary);
+    }
+    .ext-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .ext-links a { text-decoration: none; }
+    .ext-links a:hover { text-decoration: underline; }
+
+    /* 05 · Compact Coverage & Roadmap */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-block-end: 14px;
+    }
+    .roadmap-card {
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-subtle);
+      box-shadow: var(--case-shadow);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .roadmap-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .roadmap-card h3 { font-size: 0.98rem; font-weight: 700; }
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-solid { background: var(--case-accent-success-bg); color: var(--case-accent-success); }
+    .status-exp   { background: var(--case-accent-warning-bg); color: var(--case-accent-warning); }
+    .status-wip   { background: var(--case-accent-primary-bg); color: var(--case-accent-info); }
+    .roadmap-card ul {
+      padding-inline-start: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--case-text-secondary);
+    }
+    .roadmap-card li strong { color: var(--case-text-primary); }
+    .roadmap-card code {
+      font-size: 0.76rem;
+      background: var(--case-surface-code);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--case-text-primary);
+    }
+    .humble-note {
+      background: var(--case-surface-raised);
+      border: 1px solid var(--case-border-accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      color: var(--case-text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .humble-note strong { color: var(--case-text-primary); }
+    .humble-note a { font-weight: 600; text-decoration: none; }
+    .humble-note a:hover { text-decoration: underline; }
+
+    /* Footer */
+    footer {
+      margin-block-start: 64px;
+      border-block-start: 1px solid var(--case-border-subtle);
+      padding-block: 26px 40px;
+      font-size: 0.8125rem;
+      color: var(--case-text-tertiary);
+    }
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: var(--case-text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer-links a:hover { color: var(--case-text-primary); text-decoration: underline; }
+    .footer-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--case-text-secondary);
+    }
+    .telemetry-dot {
+      display: inline-block;
+      inline-size: 7px;
+      block-size: 7px;
+      border-radius: 50%;
+      background: var(--case-accent-success);
+      margin-inline-end: 5px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .cell, .ghost { transition: opacity 0.2s ease, background 0.15s ease; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">
+    <span lang-pt>Pular para o conteúdo</span>
+    <span lang-en>Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./" class="brand-group">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="14.5" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="20" y1="20" x2="20" y2="6" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.4"/>
+          <line x1="20" y1="20" x2="33" y2="15" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.4"/>
+          <line x1="20" y1="20" x2="29" y2="32" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.4"/>
+          <line x1="20" y1="20" x2="11" y2="32" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.4"/>
+          <line x1="20" y1="20" x2="7" y2="15" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="5.2" fill="var(--case-accent-primary)"/>
+          <circle cx="20" cy="6" r="3" fill="var(--case-accent-warning)"/>
+          <circle cx="33" cy="15" r="3" fill="var(--case-accent-success)"/>
+          <circle cx="29" cy="32" r="3" fill="var(--case-accent-purple)"/>
+          <circle cx="11" cy="32" r="3" fill="var(--case-accent-info)"/>
+          <circle cx="7" cy="15" r="3" fill="var(--case-accent-primary)"/>
+        </svg>
+        <div class="brand-text">
+          CAAE
+          <span class="brand-badge">Experimental</span>
+        </div>
+      </a>
+
+      <div class="nav-bar">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#demo"><span lang-pt>Fluxo</span><span lang-en>Flow</span></a>
+          <a href="#map"><span lang-pt>Mapa</span><span lang-en>Map</span></a>
+          <a href="#guide"><span lang-pt>Guia</span><span lang-en>Guide</span></a>
+          <a href="#extras"><span lang-pt>Extensões</span><span lang-en>Extensions</span></a>
+          <a href="#roadmap">Roadmap</a>
+          <a href="./docs/" lang-en>Docs ↗</a>
+          <a href="./docs/#/pt-br/" lang-pt>Docs ↗</a>
+          <a href="https://github.com/tutume/ca-agentic-engineering" target="_blank" rel="noopener">GitHub ↗</a>
+        </nav>
+
+        <div class="controls-group">
+          <button type="button" class="control-btn" id="langSwitchBtn" onclick="toggleLang()" title="Alternar idioma / Switch language">
+            <span lang-pt>🇧🇷 PT · EN</span>
+            <span lang-en>🇺🇸 EN · PT</span>
+          </button>
+          <button type="button" class="control-btn" id="themeSwitchBtn" onclick="toggleColorScheme()" title="CASE Polarity Switch (light-warm / dark-slate)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.5 5.5 0 0 1-4.4 2.26 5.5 5.5 0 0 1-5.5-5.5c0-1.82.89-3.42 2.26-4.4A9 9 0 0 0 12 3z"/></svg>
+            <span id="themeBtnText"><span lang-pt data-theme-pt>Tema: Warm Light</span><span lang-en data-theme-en>Theme: Warm Light</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-pill">
+        <span class="hero-pill-dot" aria-hidden="true"></span>
+        <span lang-pt>Experimental · Comece pequeno, componha por escolha</span>
+        <span lang-en>Experimental · Start small, compose by choice</span>
+        <code class="tabular-nums">CAPE rev 2026.7</code>
+      </div>
+
+      <h1>
+        <span lang-pt>O rigor certo para cada projeto, nas regras do seu <span class="hl">agente de IA</span></span>
+        <span lang-en>The right rigor for every project, written into your <span class="hl">AI agent's</span> rules</span>
+      </h1>
+
+      <p class="lead">
+        <span lang-pt><strong>Comece solto, em fluid, com o CAFE.</strong> Quando endurecer, o CAPE avalia o estado real do repositório e grava os guardrails em <code>AGENTS.md</code> e nas instruções nativas de cada agente.</span>
+        <span lang-en><strong>Start loose, in fluid, with CAFE.</strong> When you harden, CAPE evaluates the real state of the repository and writes context-proportioned guardrails into <code>AGENTS.md</code> and each agent's native instructions.</span>
+      </p>
+
+      <div class="install-wrap">
+        <div class="install-box">
+          <span class="cmd-prompt">&gt;</span>
+          <code id="cmd-bootstrap"><span lang-pt>Instalar https://tutume.github.io/ca-agentic-engineering/llms.txt</span><span lang-en>Install https://tutume.github.io/ca-agentic-engineering/llms.txt</span></code>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-bootstrap">
+              <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span lang-pt>Copiar prompt</span><span lang-en>Copy prompt</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+
+        <p class="install-caption">
+          <span lang-pt><strong>Pacote completo (Antigravity &amp; Claude Code):</strong> o agente lê <a href="./llms.txt"><code>llms.txt</code></a>, pergunta escopo local ou global e instala as 6 skills com verificação SHA-256 e zero telemetria (Antigravity global inclui hooks, subagente e regras; local instala skills + regras; Claude Code instala skills, hook, subagente e <code>/commit-*</code>).</span>
+          <span lang-en><strong>Full plugin bundle (Antigravity &amp; Claude Code):</strong> the agent reads <a href="./llms.txt"><code>llms.txt</code></a>, asks local vs. global scope, and installs all 6 skills with SHA-256 verification and zero telemetry (Antigravity global includes hooks, subagent &amp; rules; local installs skills + rules; Claude Code installs skills, hook, subagent &amp; <code>/commit-*</code>).</span>
+        </p>
+
+        <div class="install-alt">
+          <span lang-pt><strong>Ou via CLI (comece pelo fluid):</strong></span>
+          <span lang-en><strong>Or via CLI (start with fluid):</strong></span>
+          <code id="cmd-npx-hero">npx skills add tutume/ca-agentic-engineering --skill cafe-orchestrator</code>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-npx-hero">
+              <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span lang-pt>Copiar CLI</span><span lang-en>Copy CLI</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+
+        <p class="hero-shortcut">
+          <span lang-pt>Já tem um projeto maduro? Vá direto ao CAPE: <code>npx skills add tutume/ca-agentic-engineering --skill cape-evaluator</code></span>
+          <span lang-en>Already have a mature project? Go straight to CAPE: <code>npx skills add tutume/ca-agentic-engineering --skill cape-evaluator</code></span>
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn primary" href="#guide"><span lang-pt>Começar pelo fluid</span><span lang-en>Start with fluid</span></a>
+        <a class="btn" href="#demo"><span lang-pt>Ver o fluxo</span><span lang-en>See the flow</span></a>
+      </div>
+    </section>
+
+    <!-- 01 · DEMO & REAL ARTIFACTS -->
+    <section class="sec" id="demo" aria-labelledby="h-demo">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">01 · <span lang-pt>Fluxo</span><span lang-en>Flow</span></div>
+          <h2 id="h-demo"><span lang-pt>Do protótipo às regras, numa conversa</span><span lang-en>From prototype to rules, in one conversation</span></h2>
+          <p class="sub">
+            <span lang-pt>Você pede em linguagem natural. O estágio só muda quando você manda, e nada é gravado sem a sua confirmação.</span>
+            <span lang-en>You ask in plain language. The stage only changes on explicit command, and nothing is written without your confirmation.</span>
+          </p>
+        </div>
+        <a class="pill-tag" href="./docs/#/pt-br/evaluator-example" lang-pt style="text-decoration:none">Ver relatório completo ↗</a>
+        <a class="pill-tag" href="./docs/#/evaluator-example" lang-en style="text-decoration:none">Full reference report ↗</a>
+      </div>
+
+      <div class="demo-grid">
+        <div>
+          <div class="term-window" id="demoTerminal" role="region" aria-label="Interactive terminal simulation: fluid prototyping, explicit hardening, and CAPE evaluation">
+            <div class="term-bar">
+              <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term-title">
+                <span class="term-title-path">zsh — ~/acme-invoices</span>
+                <span class="term-branch">⎇ main</span>
+              </span>
+              <span class="term-stage" id="termStage" data-stage="wired">wired ✓</span>
+            </div>
+
+            <div class="term-body" id="termBody" tabindex="0" aria-label="Terminal session output">
+              <div class="term-scene">
+                <div class="term-cmd">
+                  <span class="term-prompt"><span class="term-path">~/acme</span><span class="term-git">main</span><span class="term-chev">❯</span></span>
+                  <span class="term-typed">agent "build a CSV import page with mock data"</span>
+                </div>
+                <div class="term-out" data-tone="warn"><span class="term-badge" data-sev="zone">CAFE · fluid</span> mocks + ephemeral storage <span class="term-dim">(.env* write guard active)</span></div>
+                <div class="term-out" data-tone="ok"><span class="term-ok">✓</span> created <span class="term-strong">src/import/csv_page.tsx</span> <span class="term-dim">(synthetic fixture)</span></div>
+                <div class="term-out" data-tone="ok"><span class="term-ok">✓</span> updated <span class="term-strong">.cape/fluid-context.md</span></div>
+              </div>
+
+              <div class="term-scene">
+                <div class="term-cmd">
+                  <span class="term-prompt"><span class="term-path">~/acme</span><span class="term-git">main</span><span class="term-chev">❯</span></span>
+                  <span class="term-typed">harden</span>
+                </div>
+                <div class="term-out" data-tone="ok"><span class="term-ok">✓</span> lifecycle_stage → <span class="term-strong">hardening</span> <span class="term-dim">(.cape/manifest.yaml)</span></div>
+                <div class="term-out" data-tone="ok"><span class="term-ok">✓</span> tracked-secrets check: <span class="term-strong">0 leaks</span> · C10_criterion_owner verified</div>
+              </div>
+
+              <div class="term-scene">
+                <div class="term-cmd">
+                  <span class="term-prompt"><span class="term-path">~/acme</span><span class="term-git">main</span><span class="term-chev">❯</span></span>
+                  <span class="term-typed">evaluate this repo with CAPE</span>
+                </div>
+                <div class="term-out" data-tone="err"><span class="term-badge" data-sev="blocking">blocking</span> CAPE-T1-06 Fail Fast — silent fallback on missing field <span class="term-dim">(src/api/routes.py:40)</span></div>
+                <div class="term-out" data-tone="warn"><span class="term-badge" data-sev="high">high</span> CAPE-T2-09 Security by Design — no secret scanning hook <span class="term-dim">(C1=true)</span></div>
+                <div class="term-out" data-tone="info"><span class="term-badge" data-sev="medium">medium</span> CAPE-T3-03 Continuous Integration — add CI gate <span class="term-dim">(C12=S1)</span></div>
+                <div class="term-out" data-tone="ask">? Write <span class="term-accent">AGENTS.md</span> and <span class="term-accent">.cape/manifest.yaml</span>? [y/N]</div>
+              </div>
+
+              <div class="term-scene">
+                <div class="term-cmd">
+                  <span class="term-prompt"><span class="term-path">~/acme</span><span class="term-git">main</span><span class="term-chev">❯</span></span>
+                  <span class="term-typed">y — and wire secret scanning with ca-concretizer</span>
+                </div>
+                <div class="term-out" data-tone="ok"><span class="term-ok">✓</span> wrote <span class="term-strong">AGENTS.md</span> <span class="term-dim">(cape:begin..cape:end · CAPE rev 2026.7)</span></div>
+                <div class="term-out" data-tone="ok"><span class="term-ok">✓</span> wrote <span class="term-strong">.cape/manifest.yaml</span> <span class="term-dim">(C1–C13 reconciled)</span></div>
+                <div class="term-out" data-tone="ok"><span class="term-ok">✓</span> wired <span class="term-strong">gitleaks</span> via ca-concretizer <span class="term-dim">(.pre-commit-config.yaml + CI)</span></div>
+              </div>
+            </div>
+
+            <div class="term-foot">
+              <div class="term-progress" id="termProgress" aria-hidden="true"></div>
+              <div class="term-steps" role="group" aria-label="Terminal steps">
+                <button type="button" class="term-btn" data-step="0" data-active="false">1 fluid</button>
+                <button type="button" class="term-btn" data-step="1" data-active="false">2 harden</button>
+                <button type="button" class="term-btn" data-step="2" data-active="false">3 CAPE</button>
+                <button type="button" class="term-btn" data-step="3" data-active="true">4 wire</button>
+              </div>
+              <div class="term-actions">
+                <button type="button" class="term-btn" id="termToggleBtn">
+                  <svg viewBox="0 0 12 12" aria-hidden="true" id="termToggleIcon"><polygon points="2,1 10,6 2,11"/></svg>
+                  <span id="termToggleLabel"><span lang-pt>Reproduzir</span><span lang-en>Play</span></span>
+                </button>
+                <button type="button" class="term-btn" id="termReplayBtn" aria-label="Replay terminal simulation">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 0 5.65 4h-1.6A4.5 4.5 0 1 1 8 3.5c1.24 0 2.36.5 3.17 1.32L9.5 6.5H14V2l-1.76 1.76A5.97 5.97 0 0 0 8 2z"/></svg>
+                  <span lang-pt>Repetir</span><span lang-en>Replay</span>
+                </button>
+                <span class="term-counter tabular-nums" id="termCounter" aria-hidden="true">4/4</span>
+              </div>
+            </div>
+          </div>
+          <p class="cap">
+            <span lang-pt>Veja ao lado 3 artefatos ilustrativos desse fluxo — todo metadado consolidado em <code>.cape/</code> sem poluir a raiz do repositório.</span>
+            <span lang-en>See 3 illustrative artifacts of this flow on the right — all control-plane metadata consolidated inside <code>.cape/</code> with zero root clutter.</span>
+          </p>
+        </div>
+
+        <div class="artifacts-stack">
+          <details class="artifact-card" data-artifact="manifest" open>
+            <summary>
+              <code>.cape/manifest.yaml</code>
+              <span class="art-meta"><span lang-pt>estado único (schema validado)</span><span lang-en>single source of state (schema-valid)</span></span>
+            </summary>
+            <div class="artifact-body">
+              <pre class="manifest-pre" tabindex="0" aria-label="Example .cape/manifest.yaml"><code><span class="yml-comment"># .cape/manifest.yaml — Single Source of State (cape-manifest.schema.json)</span>
+<span class="yml-key">cape_version:</span> <span class="yml-val">"2026.7"</span>
+<span class="yml-key">generated:</span> <span class="yml-val">"2026-12-09"</span>
+<span class="yml-key">lifecycle_stage:</span> <span class="yml-val">"hardening"</span>   <span class="yml-comment"># fluid | hardening | production (CAFE ↔ CAPE)</span>
+<span class="yml-key">agentic_maturity:</span> <span class="yml-val">"M2"</span>         <span class="yml-comment"># citizen | M0 | M1 | M2 | M3</span>
+
+<span class="yml-key">state:</span>
+  <span class="yml-key">C1_network_production_thirdparty:</span> <span class="yml-val">true</span>
+  <span class="yml-key">C2_unsupervised:</span> <span class="yml-val">true</span>
+  <span class="yml-key">C3_distributed_retries:</span> <span class="yml-val">false</span>
+  <span class="yml-key">C4_exposes_api:</span> <span class="yml-val">true</span>
+  <span class="yml-key">C5_complex_domain:</span> <span class="yml-val">false</span>
+  <span class="yml-key">C6_cloud_native:</span> <span class="yml-val">true</span>
+  <span class="yml-key">C7_controlled_release:</span> <span class="yml-val">false</span>
+  <span class="yml-key">C8_high_rollback_decision:</span> <span class="yml-val">false</span>
+  <span class="yml-key">C9_ai_edits_repo:</span> <span class="yml-val">true</span>       <span class="yml-comment"># Activates CAPE4AI</span>
+  <span class="yml-key">C10_criterion_owner:</span> <span class="yml-val">"human-codeowners"</span>
+  <span class="yml-key">C11_supplychain_regulated_or_ai_components:</span> <span class="yml-val">false</span>
+  <span class="yml-key">C12_scale_tier:</span> <span class="yml-val">"S1"</span>         <span class="yml-comment"># S0 | S1 (repo-map) | S2 (graphify)</span>
+  <span class="yml-key">C13_ui_surface:</span> <span class="yml-val">"analytical"</span> <span class="yml-comment"># none | analytical | glanceable (CASE)</span>
+
+<span class="yml-key">tier2_active:</span>
+  - <span class="yml-val">CAPE-T2-03</span>                 <span class="yml-comment"># Environment Independence (12-Factor)</span>
+  - <span class="yml-val">CAPE-T2-04</span>                 <span class="yml-comment"># Observability (OpenTelemetry)</span>
+  - <span class="yml-val">CAPE-T2-08</span>                 <span class="yml-comment"># Explicit, Versioned Contracts (OpenAPI)</span>
+  - <span class="yml-val">CAPE-T2-09</span>                 <span class="yml-comment"># Security by Design (Gitleaks / SAST)</span>
+<span class="yml-key">guardrails_capeai:</span> <span class="yml-val">[all]</span>
+<span class="yml-key">instruction_targets:</span>
+  - <span class="yml-val">AGENTS.md</span></code></pre>
+            </div>
+          </details>
+
+          <details class="artifact-card" data-artifact="agents">
+            <summary>
+              <code>AGENTS.md</code>
+              <span class="art-meta"><span lang-pt>camada estável cape:begin/end</span><span lang-en>stable cape:begin/end block</span></span>
+            </summary>
+            <div class="artifact-body">
+              <pre class="artifact-pre" tabindex="0"><code><span class="yml-comment">&lt;!-- cape:begin — stable layer · CAPE rev 2026.7 · do not hand-edit --&gt;</span>
+<span class="yml-key">## Mandatory guardrails (AI agents)</span>
+- <span class="yml-val">Scope Determinism</span> (CAPE-G-02 / CAPE-X-01: no Boy Scout edits)
+- <span class="yml-val">Verification Before Generation</span> (CAPE-G-01: external oracle)
+- <span class="yml-val">Contracts Over Conventions</span> (CAPE-G-03: typed schemas)
+- <span class="yml-val">Explicit Authorization</span> (CAPE-G-05: confirm deploy/destructive)
+- <span class="yml-val">BOM Integrity</span> (CAPE-G-08: no undeclared deps or skills)
+<span class="yml-comment">&lt;!-- cape:end --&gt;</span>
+<span class="yml-comment"># Prose outside cape:begin/end is never touched by drift checks.</span></code></pre>
+            </div>
+          </details>
+
+          <details class="artifact-card" data-artifact="evaluator">
+            <summary>
+              <code>cape-evaluator</code>
+              <span class="art-meta"><span lang-pt>achados priorizados + handoff</span><span lang-en>prioritized findings + handoff</span></span>
+            </summary>
+            <div class="artifact-body">
+              <pre class="artifact-pre" tabindex="0"><code><span class="yml-key">## Findings (sorted by severity + precedence)</span>
+1. <span class="yml-warn">[blocking]</span> <span class="yml-val">CAPE-T1-06</span> Fail Fast · src/api/routes.py:40
+   Correction: validate payload via typed schema; raise 422.
+2. <span class="yml-warn">[high]</span>     <span class="yml-val">CAPE-T2-09</span> Security by Design · C1=true
+   Correction: wire gitleaks pre-commit + CI scan.
+<span class="yml-key">## Advisory handoff</span>
+→ Optional: invoke <span class="yml-val">ca-concretizer</span> (JSON schema handoff)</code></pre>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · UNIFIED PERIODIC TABLE MAP -->
+    <section class="sec" id="map" aria-labelledby="h-map">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">02 · <span lang-pt>Mapa</span><span lang-en>Map</span></div>
+          <h2 id="h-map"><span lang-pt>Tudo num mapa só</span><span lang-en>Everything on one map</span></h2>
+          <p class="sub">
+            <span lang-pt>O <strong>CAFE</strong> marca o ritmo. O <strong>CAPE</strong> é o elemento principal e ajusta o rigor ao estágio. O <strong>SHAPE</strong> vem depois. <strong>CASE</strong> e <strong>Concretizations</strong> são extensões opcionais.</span>
+            <span lang-en><strong>CAFE</strong> sets the pace. <strong>CAPE</strong> is the core element and tunes rigor to the stage. <strong>SHAPE</strong> follows. <strong>CASE</strong> and <strong>Concretizations</strong> are optional extensions.</span>
+          </p>
+        </div>
+        <a class="pill-tag" href="./periodic-map.json" style="text-decoration:none">periodic-map.json ↗</a>
+      </div>
+
+      <ol class="zones" aria-label="CAFE lifecycle stages">
+        <li>
+          <b>Fluid</b>
+          <span lang-pt>Construa solto, com mocks, bloqueio de escrita em <code>.env*</code> (plugin) e notas em <code>.cape/fluid-context.md</code>.</span>
+          <span lang-en>Build loose with mocks, <code>.env*</code> write guard (plugin), and working notes in <code>.cape/fluid-context.md</code>.</span>
+        </li>
+        <li>
+          <b>Hardening</b>
+          <span lang-pt>Contratos explícitos, testes independentes, CAPE Tier 1 completo e avaliação <code>C1–C13</code>.</span>
+          <span lang-en>Explicit contracts, independent tests, full CAPE Tier 1, and <code>C1–C13</code> evaluation.</span>
+        </li>
+        <li>
+          <b>Production</b>
+          <span lang-pt>Tier 1 + apenas os princípios Tier 2 ativados por <code>C1–C13</code> (zero burocracia não ativada).</span>
+          <span lang-en>Tier 1 + strictly the Tier 2 principles activated by <code>C1–C13</code> (zero unactivated ceremony).</span>
+        </li>
+      </ol>
+      <p class="cap" style="margin-block: 0 8px;">
+        <span lang-pt>O estágio só muda por comando explícito (<code>harden</code>, <code>promote</code>, <code>graduate</code>, <code>relax</code>, <code>demote</code>) e fica em <code>.cape/manifest.yaml</code>.</span>
+        <span lang-en>The stage only changes on explicit command (<code>harden</code>, <code>promote</code>, <code>graduate</code>, <code>relax</code>, <code>demote</code>) and lives in <code>.cape/manifest.yaml</code>.</span>
+        <a href="./docs/#/pt-br/cafe" lang-pt>CAFE →</a>
+        <a href="./docs/#/cafe" lang-en>CAFE →</a>
+      </p>
+
+      <div class="map-toolbar">
+        <span>
+          <span class="lbl"><span lang-pt>Mostrar</span><span lang-en>Show</span></span>
+          <span class="seg" id="dens">
+            <button type="button" aria-pressed="true" data-v="hi"><span lang-pt>Destaques</span><span lang-en>Highlights</span></button>
+            <button type="button" aria-pressed="false" data-v="full"><span lang-pt>Todos</span><span lang-en>All</span></button>
+          </span>
+        </span>
+        <span class="chips" id="chips">
+          <span class="lbl"><span lang-pt>Foco</span><span lang-en>Focus</span></span>
+        </span>
+      </div>
+
+      <div class="legend" id="legend"></div>
+      <div class="ptable-scroll"><div class="ptable" id="B"></div></div>
+      <div class="blocks" id="A"></div>
+      <div id="pop" role="status" aria-live="polite">
+        <span lang-pt>Selecione qualquer elemento no mapa para ver a definição canônica e o link direto nos docs.</span>
+        <span lang-en>Select any element on the map to inspect its canonical definition and direct docs link.</span>
+      </div>
+    </section>
+
+    <!-- 03 · HOW TO USE GUIDE -->
+    <section class="sec" id="guide" aria-labelledby="h-guide">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">03 · <span lang-pt>Guia</span><span lang-en>Guide</span></div>
+          <h2 id="h-guide"><span lang-pt>Como usar</span><span lang-en>How to use it</span></h2>
+          <p class="sub">
+            <span lang-pt>O caminho recomendado começa em <strong>fluid</strong>: zero cerimônia na ideação, e o rigor chega apenas quando você pedir.</span>
+            <span lang-en>The recommended path starts in <strong>fluid</strong>: zero ceremony while exploring, and engineering rigor arrives only when you ask.</span>
+          </p>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li data-mod="CAFE">
+          <h3><span lang-pt>Instale o CAFE</span><span lang-en>Install CAFE</span></h3>
+          <p><span lang-pt>Funciona 100% sozinho. Detecta seus agentes e instala a skill onde cada um a carrega (ou use o pacote completo via <code>llms.txt</code>).</span><span lang-en>Works 100% standalone. Detects your coding agents and installs the skill where each loads it (or use the full <code>llms.txt</code> bundle).</span></p>
+          <div class="step-codes"><code>npx skills add tutume/ca-agentic-engineering --skill cafe-orchestrator</code></div>
+        </li>
+        <li data-mod="CAFE">
+          <h3><span lang-pt>Construa em fluid</span><span lang-en>Build in fluid</span></h3>
+          <p><span lang-pt>É o estado padrão: mocks sintéticos, armazenamento local e memória viva curta em <code>.cape/fluid-context.md</code>.</span><span lang-en>The default zone: synthetic mocks, local storage, and lightweight working memory in <code>.cape/fluid-context.md</code>.</span></p>
+          <div class="step-codes"><code>.cape/fluid-context.md</code></div>
+        </li>
+        <li data-mod="CAFE">
+          <h3><span lang-pt>Endureça quando fizer sentido</span><span lang-en>Harden when it makes sense</span></h3>
+          <p><span lang-pt>Diga ao agente em linguagem natural. O estágio nunca muda silenciosamente por conta própria.</span><span lang-en>Tell the agent in plain language. The lifecycle stage never shifts silently on its own.</span></p>
+          <div class="step-codes"><code>harden</code> <code>promote</code> <code>graduate</code></div>
+        </li>
+        <li data-mod="CAPE">
+          <h3><span lang-pt>Ative o CAPE</span><span lang-en>Turn on CAPE</span></h3>
+          <p><span lang-pt>Instale o avaliador e peça a auditoria. Ele grava os guardrails e o manifest somente após sua confirmação.</span><span lang-en>Install the evaluator and request an audit. It writes the guardrails and manifest only after your confirmation.</span></p>
+          <div class="step-codes"><code>evaluate this repo with CAPE</code></div>
+        </li>
+      </ol>
+
+      <details class="alt">
+        <summary>
+          <span lang-pt>Já tem um projeto maduro? Comece direto pelo CAPE</span>
+          <span lang-en>Already have a mature project? Start directly with CAPE</span>
+        </summary>
+        <p>
+          <span lang-pt>Instale <code>cape-evaluator</code> (via <code>llms.txt</code> ou <code>npx skills add tutume/ca-agentic-engineering --skill cape-evaluator</code>), peça <code>evaluate this repo with CAPE</code>, confirme e faça commit de <code>AGENTS.md</code> e <code>.cape/manifest.yaml</code>. Quando o projeto evoluir ou o CAPE lançar nova revisão, peça <code>check CAPE drift</code>.</span>
+          <span lang-en>Install <code>cape-evaluator</code> (via <code>llms.txt</code> or <code>npx skills add tutume/ca-agentic-engineering --skill cape-evaluator</code>), ask <code>evaluate this repo with CAPE</code>, confirm, and commit <code>AGENTS.md</code> and <code>.cape/manifest.yaml</code>. Whenever the project evolves or CAPE publishes a new revision, ask <code>check CAPE drift</code>.</span>
+        </p>
+      </details>
+
+      <div class="expect">
+        <div>
+          <b><span lang-pt>O que esperar da avaliação</span><span lang-en>What to expect from evaluation</span></b><br>
+          <span lang-pt>Perguntas apenas sobre o que não dá para inferir; achados priorizados com arquivo/linha; nada é gravado sem sua confirmação.</span>
+          <span lang-en>Questions only about what can't be inferred; prioritized findings with file/line evidence; nothing is written without confirmation.</span>
+        </div>
+        <div>
+          <b><span lang-pt>O que esperar do drift</span><span lang-en>What to expect from drift checks</span></b><br>
+          <span lang-pt>Apenas deltas mínimos (estado, versão ou posicionamento), nunca reescrita. Texto fora de <code>cape:begin</code>/<code>cape:end</code> permanece intacto.</span>
+          <span lang-en>Minimal delta proposals only (state, version, or placement), never a full rewrite. Prose outside <code>cape:begin</code>/<code>cape:end</code> stays untouched.</span>
+        </div>
+        <div>
+          <b><span lang-pt>Agente sem suporte a skills?</span><span lang-en>Agent without skills support?</span></b><br>
+          <span lang-pt>Copie o bloco passivo <code>AGENTS.cape-block.md</code> para o seu <code>AGENTS.md</code>.</span>
+          <span lang-en>Copy the passive <code>AGENTS.cape-block.md</code> block into your <code>AGENTS.md</code>.</span>
+          <a href="./docs/#/pt-br/install" lang-pt>Instalação →</a>
+          <a href="./docs/#/install" lang-en>Install guide →</a>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="use-table-caption" class="table-wrapper">
+        <table class="use">
+          <caption id="use-table-caption">
+            <span lang-pt>Quando usar cada peça</span>
+            <span lang-en>When to use each piece</span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col"><span lang-pt>Se você quer…</span><span lang-en>If you want…</span></th>
+              <th scope="col"><span lang-pt>Use</span><span lang-en>Use</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-mod="CAFE">
+              <th scope="row"><span lang-pt>Prototipar rápido com IA, bloqueando escrita em <code>.env</code> (plugin), e endurecer depois sem reescrita</span><span lang-en>Prototype fast with AI, blocking AI writes to <code>.env</code> (plugin), and harden later without rewrites</span></th>
+              <td><b>CAFE</b> — <span lang-pt>o ritmo</span><span lang-en>the pace</span></td>
+            </tr>
+            <tr data-mod="CAPE">
+              <th scope="row"><span lang-pt>Avaliar o repositório, impedir reward hacking e calibrar rigor ao contexto real</span><span lang-en>Evaluate a repo, block reward hacking, and right-size rigor to real context</span></th>
+              <td><b>CAPE</b> — <span lang-pt>o núcleo</span><span lang-en>the core</span></td>
+            </tr>
+            <tr data-mod="SHAPE">
+              <th scope="row"><span lang-pt>Rodar agentes em paralelo sem conflitos de backlog e ter commits rastreáveis</span><span lang-en>Run parallel agents without backlog conflicts and keep traceable commits</span></th>
+              <td><b>SHAPE</b></td>
+            </tr>
+            <tr data-mod="CONC">
+              <th scope="row"><span lang-pt>Instalar scanner de segredos, SBOM ou linters OSI-FOSS (ou overlays enterprise)</span><span lang-en>Wire secret scanning, SBOM, or OSI-FOSS linters (with enterprise overlays)</span></th>
+              <td><b>Concretizations</b></td>
+            </tr>
+            <tr data-mod="CASE">
+              <th scope="row"><span lang-pt>Gerar interfaces com tokens OKLCH e contraste WCAG 2.2 verificado</span><span lang-en>Ship UIs with OKLCH tokens and deterministically verified WCAG 2.2 contrast</span></th>
+              <td><b>CASE</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 04 · OPTIONAL EXTENSIONS -->
+    <section class="sec" id="extras" aria-labelledby="h-ext">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">04 · <span lang-pt>Extensões</span><span lang-en>Extensions</span></div>
+          <h2 id="h-ext"><span lang-pt>Estenda quando precisar</span><span lang-en>Extend when you need to</span></h2>
+          <p class="sub">
+            <span lang-pt>Cada módulo é 100% independente e opcional. Adote isoladamente com zero dependências cruzadas ou conecte via <code>.cape/manifest.yaml</code>.</span>
+            <span lang-en>Each module is 100% standalone and optional. Adopt any single piece with zero cross-dependencies, or snap them together via <code>.cape/manifest.yaml</code>.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="ext-grid">
+        <article class="ext-card" data-mod="SHAPE">
+          <div>
+            <h3>SHAPE</h3>
+            <p>
+              <span lang-pt>Intent Specs atômicas (<code>STORY-NNN.md</code>), projeções <em>Dual-Plane</em> e commits <strong>ISO/IEC 14764</strong> (<code>feat | fix | adapt | refactor</code>) com procedência de autoria.</span>
+              <span lang-en>Atomic Intent Specs (<code>STORY-NNN.md</code>), <em>Dual-Plane</em> projections, and <strong>ISO/IEC 14764</strong> commits (<code>feat | fix | adapt | refactor</code>) with AI authorship provenance.</span>
+            </p>
+          </div>
+          <div>
+            <div class="ext-cmd">
+              <code id="cmd-shape">npx skills add tutume/ca-agentic-engineering --skill shape-ops</code>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-shape" aria-label="Copy SHAPE install command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <div class="ext-links" style="margin-block-start:10px">
+              <a href="./docs/#/pt-br/shape" lang-pt>Docs SHAPE →</a>
+              <a href="./docs/#/shape" lang-en>SHAPE Docs →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="ext-card" data-mod="CONC">
+          <div>
+            <h3>Concretizations</h3>
+            <p>
+              <span lang-pt>Catálogo opinativo de ferramentas <strong>OSI-FOSS</strong> por código <code>CAPE-*</code> e <code>CASE-*</code>, com overlays comerciais em <code>.cape/providers.yaml</code> e templates de CI/hooks.</span>
+              <span lang-en>Opinionated <strong>OSI-FOSS</strong> tool catalog per <code>CAPE-*</code> and <code>CASE-*</code> code, with commercial <code>.cape/providers.yaml</code> overlays and CI/hook templates.</span>
+            </p>
+          </div>
+          <div>
+            <div class="ext-cmd">
+              <code id="cmd-conc">npx skills add tutume/ca-agentic-engineering --skill ca-concretizer</code>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-conc" aria-label="Copy Concretizations install command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <div class="ext-links" style="margin-block-start:10px">
+              <a href="./docs/#/concretizations/pt-br/README" lang-pt>Docs Concretizations →</a>
+              <a href="./docs/#/concretizations/README" lang-en>Concretizations Docs →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="ext-card" data-mod="CASE">
+          <div>
+            <h3>CASE</h3>
+            <p>
+              <span lang-pt>Tokens <strong>W3C DTCG 2025.10 em OKLCH</strong> e linter Python determinístico de contraste <strong>WCAG 2.2</strong> (<code>case_lint.py</code>) — os mesmos que estilizam esta página.</span>
+              <span lang-en><strong>W3C DTCG 2025.10 OKLCH</strong> design tokens and zero-dependency Python <strong>WCAG 2.2</strong> contrast linter (<code>case_lint.py</code>) — powering this very page.</span>
+            </p>
+          </div>
+          <div>
+            <div class="ext-cmd">
+              <code id="cmd-case">npx skills add tutume/ca-agentic-engineering --skill case-surface</code>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-case" aria-label="Copy CASE install command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <div class="ext-links" style="margin-block-start:10px">
+              <a href="./docs/#/pt-br/case" lang-pt>Docs CASE →</a>
+              <a href="./docs/#/case" lang-en>CASE Docs →</a>
+              <a href="./case.tokens.json"><code>case.tokens.json</code> ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 05 · COMPACT COVERAGE & ROADMAP -->
+    <section class="sec" id="roadmap" aria-labelledby="h-roadmap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">05 · <span lang-pt>Status Experimental &amp; Roadmap</span><span lang-en>Experimental Status &amp; Roadmap</span></div>
+          <h2 id="h-roadmap"><span lang-pt>Estado atual e próximos passos</span><span lang-en>Current status &amp; next steps</span></h2>
+          <p class="sub">
+            <span lang-pt>Projeto independente mantido no tempo livre, evoluindo de forma incremental. Usado no dia a dia com <strong>Antigravity</strong> e <strong>Claude Code</strong>, com skills portáveis para <strong>Cursor, Codex, Windsurf e OpenCode</strong>.</span>
+            <span lang-en>An independent side project maintained in spare time and evolving incrementally. Exercised primarily with <strong>Antigravity</strong> and <strong>Claude Code</strong>, with portable skills for <strong>Cursor, Codex, Windsurf, and OpenCode</strong>.</span>
+          </p>
+        </div>
+        <span class="pill-tag tabular-nums">v2026.7.8 · Experimental</span>
+      </div>
+
+      <div class="roadmap-grid">
+        <article class="roadmap-card">
+          <div class="roadmap-top">
+            <h3><span lang-pt>O que já funciona</span><span lang-en>Working today</span></h3>
+            <span class="status-pill status-solid"><span aria-hidden="true">●</span> <span lang-pt>Testado em CI</span><span lang-en>CI-tested</span></span>
+          </div>
+          <ul>
+            <li><span lang-pt><strong>CAPE Core:</strong> tiers <code>T1–T3</code>, gatilhos <code>C1–C13</code>, JSON Schemas e protocolo de <em>drift</em> executado pelo agente.</span><span lang-en><strong>CAPE Core:</strong> <code>T1–T3</code> tiers, <code>C1–C13</code> triggers, JSON Schemas, and agent-run drift protocol.</span></li>
+            <li><span lang-pt><strong>CASE, SHAPE &amp; Concretizations:</strong> tokens OKLCH + <code>case_lint.py</code>, hook ISO 14764, projeções <em>Dual-Plane</em> e catálogos OSI-FOSS.</span><span lang-en><strong>CASE, SHAPE &amp; Concretizations:</strong> OKLCH + <code>case_lint.py</code>, ISO 14764 hook, Dual-Plane projections, and OSI-FOSS catalogs.</span></li>
+          </ul>
+        </article>
+
+        <article class="roadmap-card">
+          <div class="roadmap-top">
+            <h3><span lang-pt>Em amadurecimento</span><span lang-en>Taking shape</span></h3>
+            <span class="status-pill status-exp"><span aria-hidden="true">◐</span> Experimental</span>
+          </div>
+          <ul>
+            <li><span lang-pt><strong>CAFE Fluid → Hardening:</strong> memória em <code>.cape/fluid-context.md</code>, guarda <code>.env*</code>, <code>shadow-architect</code> somente-leitura e graduação <em>Citizen Dev</em>.</span><span lang-en><strong>CAFE Fluid → Hardening:</strong> working memory in <code>.cape/fluid-context.md</code>, <code>.env*</code> guard, read-only <code>shadow-architect</code>, and Citizen Dev graduation.</span></li>
+            <li><span lang-pt><strong><code>ca-bootstrap</code>:</strong> ativação progressiva e atualização determinística por SHA-256 ou <code>npx skills</code>.</span><span lang-en><strong><code>ca-bootstrap</code>:</strong> progressive activation and deterministic updates via SHA-256 bundles or <code>npx skills</code>.</span></li>
+          </ul>
+        </article>
+
+        <article class="roadmap-card">
+          <div class="roadmap-top">
+            <h3><span lang-pt>No horizonte</span><span lang-en>On the horizon</span></h3>
+            <span class="status-pill status-wip"><span aria-hidden="true">◌</span> <span lang-pt>Aberto</span><span lang-en>Open</span></span>
+          </div>
+          <ul>
+            <li><span lang-pt><strong>Kit <code>M3</code> (“Dark Factory”):</strong> <em>Cognitive Diffs</em>, templates de mutação e telemetria <code>Author-mode: autonomous</code>.</span><span lang-en><strong><code>M3</code> (“Dark Factory”) Kit:</strong> automated <em>Cognitive Diffs</em>, mutation templates, and <code>Author-mode: autonomous</code> telemetry.</span></li>
+            <li><span lang-pt><strong>Paridade multi-agente &amp; <code>v1.0</code>:</strong> hooks nativos em Cursor/Codex/Windsurf e receitas por linguagem em escala <code>S2</code>.</span><span lang-en><strong>Multi-agent parity &amp; <code>v1.0</code>:</strong> native hooks for Cursor/Codex/Windsurf and broader <code>S2</code> language recipes.</span></li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="humble-note">
+        <div>
+          <span lang-pt><strong>Projeto independente de <a href="https://github.com/tutume" target="_blank" rel="noopener">@tutume</a></strong>, desenvolvido no tempo livre (<code>Apache-2.0</code> + <code>CC-BY-4.0</code> / <code>NOTICE</code>). Evolui de forma orgânica conforme casos reais aparecem — veja a <a href="./docs/#/pt-br/ecosystem">arquitetura completa e escada M0→M3 nos docs</a> ou compartilhe lacunas e ideias em <a href="https://github.com/tutume/ca-agentic-engineering/discussions" target="_blank" rel="noopener">Discussions</a> e <a href="https://github.com/tutume/ca-agentic-engineering/issues" target="_blank" rel="noopener">Issues</a>.</span>
+          <span lang-en><strong>An independent side project by <a href="https://github.com/tutume" target="_blank" rel="noopener">@tutume</a></strong>, built in spare time (<code>Apache-2.0</code> + <code>CC-BY-4.0</code> / <code>NOTICE</code>). It grows organically around real-world use — explore the <a href="./docs/#/ecosystem">full architecture &amp; M0→M3 ladder in the docs</a>, or share edge cases and ideas in <a href="https://github.com/tutume/ca-agentic-engineering/discussions" target="_blank" rel="noopener">Discussions</a> and <a href="https://github.com/tutume/ca-agentic-engineering/issues" target="_blank" rel="noopener">Issues</a>.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-bar">
+      <div class="footer-links">
+        <span><strong>CAAE</strong> — Context-Aware Agentic Engineering</span>
+        <span>·</span>
+        <a href="./docs/">Docs</a>
+        <a href="./docs/#/concretizations/README">Concretizations</a>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="./periodic-map.json">periodic-map.json</a>
+        <a href="https://github.com/tutume/ca-agentic-engineering" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-telemetry">
+        <span><span class="telemetry-dot" aria-hidden="true"></span>CASE OKLCH · WCAG 2.2 Checked (Primary ≥ 7:1 · Other Text ≥ 4.5:1)</span>
+        <span>Apache-2.0 · CC-BY-4.0</span>
+        <span class="tabular-nums">Experimental · v2026.7.8</span>
+      </div>
+    </div>
+  </footer>
+  <script id="caae-map-data" type="application/json">{"version":"2026.7.8","cape_version":"2026.7","modules":{"CAFE":{"name":"CAFE","role_pt":"Ritmo do projeto","role_en":"Project pace","doc_en":"./docs/#/cafe","doc_pt":"./docs/#/pt-br/cafe"},"CAPE":{"name":"CAPE","role_pt":"Elemento principal","role_en":"Core element","doc_en":"./docs/#/cape","doc_pt":"./docs/#/pt-br/cape"},"SHAPE":{"name":"SHAPE","role_pt":"Secundário · Planejamento & Git","role_en":"Secondary · Planning & Git","doc_en":"./docs/#/shape","doc_pt":"./docs/#/pt-br/shape"},"CASE":{"name":"CASE","role_pt":"Extensão · Superfície visual","role_en":"Extension · Visual surface","doc_en":"./docs/#/case","doc_pt":"./docs/#/pt-br/case"},"CONC":{"name":"Concretizations","role_pt":"Extensão · Ferramentas FOSS","role_en":"Extension · FOSS tooling","doc_en":"./docs/#/concretizations/README","doc_pt":"./docs/#/concretizations/pt-br/README"}},"elements":{"CAFE":[{"id":"CAFE-01","num":"01","sym":"Fl","group":"T1","hi":true,"short_en":"Fluid","short_pt":"Fluid","title_en":"Fluid Zone","title_pt":"Zona Fluid","desc_en":"Default rapid prototyping zone with synthetic mocks, local storage, .env* write guards, and working memory in .cape/fluid-context.md.","desc_pt":"Zona padrão de ideação rápida com mocks sintéticos, armazenamento local, proteção de .env* e memória viva em .cape/fluid-context.md."},{"id":"CAFE-02","num":"02","sym":"Hd","group":"T1","hi":true,"short_en":"Hardening","short_pt":"Hardening","title_en":"Hardening Zone","title_pt":"Zona Hardening","desc_en":"Extracts explicit contracts, adds independent tests, decouples modules, applies CAPE Tier 1 in full, and evaluates C1–C13 triggers.","desc_pt":"Extrai contratos explícitos, adiciona testes independentes, desacopla módulos, aplica CAPE Tier 1 completo e avalia gatilhos C1–C13."},{"id":"CAFE-03","num":"03","sym":"Pr","group":"T1","hi":true,"short_en":"Production","short_pt":"Production","title_en":"Production Zone","title_pt":"Zona Production","desc_en":"CAPE Tier 1 plus strictly the Tier 2 principles activated by C1–C13 in .cape/manifest.yaml. cafe_gate.py checks the manifest, secret file names and AGENTS.md, then runs your command.","desc_pt":"CAPE Tier 1 mais apenas os princípios Tier 2 ativados por C1–C13 em .cape/manifest.yaml. O cafe_gate.py checa o manifest, nomes de arquivos secretos e o AGENTS.md, e roda o seu comando."},{"id":"CAFE-04","num":"04","sym":"Or","group":"T2","hi":false,"short_en":"Orchestrator","short_pt":"Orchestrator","title_en":"CAFE Orchestrator Skill","title_pt":"Skill CAFE Orchestrator","desc_en":"Transitions lifecycle_stage only on explicit commands (harden, promote, graduate, relax, demote) and runs graduation risk checks.","desc_pt":"Muda lifecycle_stage apenas por comando explícito (harden, promote, graduate, relax, demote) e verifica sinais de risco de graduação."},{"id":"CAFE-05","num":"05","sym":"Sa","group":"T2","hi":false,"short_en":"Shadow Arch.","short_pt":"Shadow Arch.","title_en":"Shadow Architect (Read-Only)","title_pt":"Shadow Architect (Somente-Leitura)","desc_en":"Non-blocking fluid-zone advisor that surfaces module boundary risks and graduation readiness without editing foreground source files.","desc_pt":"Revisor consultivo somente-leitura na zona fluid que aponta riscos de fronteira e prontidão de graduação sem editar código ativo."},{"id":"CAFE-06","num":"06","sym":"Gd","group":"T2","hi":false,"short_en":"Guard Hooks","short_pt":"Guard Hooks","title_en":"CAFE PreToolUse & Gate Guards","title_pt":"Hooks PreToolUse e Gate CAFE","desc_en":"Hooks block direct file-write tools on .env* and secrets files (allowing *.example templates); cafe_gate.py also checks tracked file names.","desc_pt":"Hooks bloqueiam as ferramentas de escrita em arquivos .env* e de secrets (liberando *.example); o cafe_gate.py também checa os nomes rastreados no git."}],"CAPE":[{"id":"CAPE-T1-01","num":"T1-01","sym":"Si","group":"T1","hi":true,"short_en":"Simplicity","short_pt":"Simplicidade","title_en":"Simplicity","title_pt":"Simplicidade","desc_en":"Systems with the fewest possible moving parts. Reject \"cleverness\" in favor of the obvious.","desc_pt":"Sistemas com o menor número possível de partes móveis. Rejeitar \"esperteza\" em favor do óbvio."},{"id":"CAPE-T1-02","num":"T1-02","sym":"Re","group":"T1","hi":false,"short_en":"Readability","short_pt":"Legibilidade","title_en":"Readability","title_pt":"Legibilidade","desc_en":"Code is communication. Names and structure explain exactly the behavior to the next maintainer.","desc_pt":"Código é comunicação. Nomes e estrutura explicam exatamente o comportamento para o próximo mantenedor."},{"id":"CAPE-T1-03","num":"T1-03","sym":"Ss","group":"T1","hi":true,"short_en":"Single Source","short_pt":"Fonte Única","title_en":"Single Source of Truth","title_pt":"Fonte Única da Verdade","desc_en":"Every piece of knowledge — logic, configuration, state — exists in exactly one place, with a definitive version.","desc_pt":"Todo pedaço de conhecimento — lógica, configuração, estado — existe em exatamente um lugar, com uma versão definitiva."},{"id":"CAPE-T1-04","num":"T1-04","sym":"Lc","group":"T1","hi":true,"short_en":"Low Coupling","short_pt":"Baixo Acopl.","title_en":"Low Coupling and High Cohesion","title_pt":"Baixo Acoplamento e Alta Coesão","desc_en":"Each module concentrates one responsibility (cohesion) and minimally depends on others, via abstractions rather than implementations (coupling).","desc_pt":"Cada módulo concentra uma responsabilidade (coesão) e depende minimamente dos outros, via abstrações em vez de implementações (acoplamento)."},{"id":"CAPE-T1-05","num":"T1-05","sym":"En","group":"T1","hi":false,"short_en":"Encapsul.","short_pt":"Encapsul.","title_en":"Encapsulation and Information Hiding","title_pt":"Encapsulamento e Ocultação de Informação","desc_en":"Each module exposes a stable contract and hides its implementation decisions, so internal changes don't leak to consumers.","desc_pt":"Cada módulo expõe um contrato estável e oculta suas decisões de implementação, para que mudanças internas não vazem para os consumidores."},{"id":"CAPE-T1-06","num":"T1-06","sym":"Ff","group":"T1","hi":false,"short_en":"Fail Fast","short_pt":"Fail Fast","title_en":"Fail Fast","title_pt":"Fail Fast","desc_en":"Don't swallow errors. Fail loudly at the exact point of invalid data or missing configuration.","desc_pt":"Não engula erros. Falhe ruidosamente no ponto exato de dado inválido ou configuração ausente."},{"id":"CAPE-T1-07","num":"T1-07","sym":"Vd","group":"T1","hi":true,"short_en":"Verifiable","short_pt":"Verificável","title_en":"Verifiability by Design","title_pt":"Verificabilidade por Design","desc_en":"Code must be structured so its behavior can be verified independently. If a module isn't testable by construction, the design is wrong — not the tests.","desc_pt":"O código deve ser estruturado para que seu comportamento possa ser verificado independentemente."},{"id":"CAPE-T2-01","num":"T2-01","sym":"Ex","group":"T2","hi":false,"short_en":"Extensible","short_pt":"Extensível","title_en":"Extensibility without Modification","title_pt":"Extensibilidade sem Modificação","desc_en":"When designing object hierarchies or reusable components. Prefer extending behavior over altering existing code, and composing behaviors over inheriting implementation — deep hierarchies create…","desc_pt":"Ao projetar hierarquias de objetos ou componentes reutilizáveis. Prefira estender comportamento a alterar código existente, e compor comportamentos a herdar implementação — hierarquias profundas…"},{"id":"CAPE-T2-02","num":"T2-02","sym":"Da","group":"T2","hi":false,"short_en":"Domain Align","short_pt":"Alinh. Dom.","title_en":"Domain Alignment","title_pt":"Alinhamento de Domínio","desc_en":"When the application handles complex real-world business workflows. Code boundaries and language mirror the domain's.","desc_pt":"Quando a aplicação lida com fluxos de negócio complexos do mundo real. Limites de código e linguagem espelham os do domínio."},{"id":"CAPE-T2-03","num":"T2-03","sym":"Ei","group":"T2","hi":false,"short_en":"Env Indep.","short_pt":"Indep. Amb.","title_en":"Environment Independence","title_pt":"Independência de Ambiente","desc_en":"When building web apps or cloud-native APIs. Umbrella principle bundling four genuine sub-principles: (1) configuration in the environment, not in code; (2) explicitly declared and isolated…","desc_pt":"Ao construir web apps ou APIs cloud-native. Princípio guarda-chuva que reúne quatro subprincípios genuínos: (1) configuração no ambiente, não no código; (2) dependências explicitamente declaradas e…"},{"id":"CAPE-T2-04","num":"T2-04","sym":"Ob","group":"T2","hi":true,"short_en":"Observab.","short_pt":"Observab.","title_en":"Observability","title_pt":"Observabilidade","desc_en":"When the system runs without direct supervision (production, long-running jobs, services). Design the system so its internal state is inferable from external outputs, without modifying code.","desc_pt":"Quando o sistema roda sem supervisão direta (produção, jobs de longa duração, serviços). Projete o sistema para que seu estado interno seja inferível a partir de saídas externas, sem modificar código."},{"id":"CAPE-T2-05","num":"T2-05","sym":"Rs","group":"T2","hi":false,"short_en":"Resilience","short_pt":"Resiliência","title_en":"Resilience by Design","title_pt":"Resiliência por Design","desc_en":"When building distributed systems or systems with external dependencies. The system tolerates partial failures without total collapse.","desc_pt":"Ao construir sistemas distribuídos ou com dependências externas. O sistema tolera falhas parciais sem colapso total."},{"id":"CAPE-T2-06","num":"T2-06","sym":"Id","group":"T2","hi":false,"short_en":"Idempotent","short_pt":"Idempot.","title_en":"Idempotency","title_pt":"Idempotência","desc_en":"When operations can be re-executed (distributed systems, queues, retries, APIs). Re-executing an operation must not produce duplicate effects or inconsistent state.","desc_pt":"Quando operações podem ser reexecutadas (sistemas distribuídos, filas, retries, APIs). Reexecutar uma operação não deve produzir efeitos duplicados ou estado inconsistente."},{"id":"CAPE-T2-07","num":"T2-07","sym":"Rv","group":"T2","hi":false,"short_en":"Reversible","short_pt":"Reversível","title_en":"Reversibility of Decisions","title_pt":"Reversibilidade de Decisões","desc_en":"Before any architectural decision with a high rollback cost. Prefer \"two-way doors\" (reversible, Type 2) over \"one-way doors\" (irreversible, Type 1) in proportion to uncertainty.","desc_pt":"Antes de qualquer decisão arquitetural com alto custo de reversão. Prefira \"portas de duas mãos\" (reversíveis, Tipo 2) a \"portas de uma mão\" (irreversíveis, Tipo 1) na proporção da incerteza."},{"id":"CAPE-T2-08","num":"T2-08","sym":"Ct","group":"T2","hi":true,"short_en":"Versioned API","short_pt":"Contratos","title_en":"Explicit, Versioned Contracts","title_pt":"Contratos Explícitos e Versionados","desc_en":"When exposing APIs, or when multiple services/teams share data. APIs must behave as the consumer expects; data shape is defined before consumers; breaking changes are signaled explicitly.","desc_pt":"Ao expor APIs, ou quando múltiplos serviços/times compartilham dados. APIs devem se comportar como o consumidor espera; o formato dos dados é definido antes dos consumidores; mudanças que quebram…"},{"id":"CAPE-T2-09","num":"T2-09","sym":"Sc","group":"T2","hi":true,"short_en":"Security","short_pt":"Security","title_en":"Security by Design (incorporates Zero Trust)","title_pt":"Security by Design (incorpora Zero Trust)","desc_en":"When the system has network surface, ships to production, or processes third-party data. Security is a property built into every design decision, not a layer added afterward.","desc_pt":"Quando o sistema tem superfície de rede, vai para produção, ou processa dados de terceiros. Segurança é uma propriedade embutida em cada decisão de design, não uma camada adicionada depois."},{"id":"CAPE-T2-10","num":"T2-10","sym":"Dr","group":"T2","hi":false,"short_en":"Deploy ≠ Rel.","short_pt":"Deploy ≠ Rel.","title_en":"Decoupling Deploy from Release","title_pt":"Desacoplar Deploy de Release","desc_en":"When multiple versions must coexist or release risk needs to be controlled. Separate the act of deploying code from the act of activating features — code in production stays inactive until explicit…","desc_pt":"Quando múltiplas versões precisam coexistir ou o risco de release precisa ser controlado. Separe o ato de fazer deploy do código do ato de ativar funcionalidades — código em produção fica inativo…"},{"id":"CAPE-T2-11","num":"T2-11","sym":"Sb","group":"T2","hi":false,"short_en":"Supply Chain","short_pt":"Supply Chain","title_en":"Supply-Chain Transparency","title_pt":"Transparência de Cadeia de Suprimentos","desc_en":"When the system ships to third parties, is subject to regulation, or composes components whose behavior isn't fully determined by their source (e.g. trained models, third-party services, external…","desc_pt":"Quando o sistema é distribuído para terceiros, está sujeito a regulação, ou compõe componentes cujo comportamento não é totalmente determinado pela sua fonte (ex.: modelos treinados, serviços de…"},{"id":"CAPE-T3-01","num":"T3-01","sym":"Yg","group":"T3","hi":true,"short_en":"YAGNI","short_pt":"YAGNI","title_en":"YAGNI (You Aren't Gonna Need It)","title_pt":"YAGNI (You Aren't Gonna Need It)","desc_en":"Only when the cost of early implementation clearly outweighs the immediate benefit. Don't implement functionality before it's needed.","desc_pt":"Somente quando o custo de implementação antecipada claramente supera o benefício imediato. Não implemente funcionalidade antes que ela seja necessária."},{"id":"CAPE-T3-02","num":"T3-02","sym":"Lo","group":"T3","hi":false,"short_en":"Late Optim.","short_pt":"Otim. Tardia","title_en":"Late Optimization","title_pt":"Otimização Tardia","desc_en":"Don't optimize before measuring. Identify the real bottleneck through profiling before any intervention.","desc_pt":"Não otimize antes de medir. Identifique o gargalo real via profiling antes de qualquer intervenção."},{"id":"CAPE-T3-03","num":"T3-03","sym":"Ci","group":"T3","hi":true,"short_en":"Cont. Integ.","short_pt":"Integ. Cont.","title_en":"Continuous Integration","title_pt":"Integração Contínua","desc_en":"Situational at S0 (single author/local hooks suffice). Promotes to conditional requirement at S1/S2 when parallel humans or AI agents integrate concurrently.","desc_pt":"Situacional em S0 (autor único / hooks locais bastam). Promove-se a requisito condicional em S1/S2 quando humanos ou agentes de IA integram concorrentemente."},{"id":"CAPE-T3-04","num":"T3-04","sym":"Ad","group":"T3","hi":true,"short_en":"ADRs","short_pt":"ADRs","title_en":"ADRs (Architecture Decision Records)","title_pt":"ADRs (Architecture Decision Records)","desc_en":"Situational at S0. Promotes to conditional requirement for Type 1 (irreversible) decisions and breaking changes (!) at S1/S2.","desc_pt":"Situacional em S0. Promove-se a requisito condicional para decisões Tipo 1 (irreversíveis) e breaking changes (!) em S1/S2."},{"id":"CAPE-T3-05","num":"T3-05","sym":"Bs","group":"T3","hi":false,"short_en":"Boy Scout","short_pt":"Boy Scout","title_en":"Boy Scout Rule","title_pt":"Boy Scout Rule","desc_en":"\"Leave the code cleaner than you found it.\" Optional — and discouraged in critical production incidents, where minimizing the diff is a safety priority.","desc_pt":"\"Deixe o código mais limpo do que você o encontrou.\" Opcional — e desencorajada em incidentes críticos de produção, onde minimizar o diff é prioridade de segurança."},{"id":"CAPE-T3-06","num":"T3-06","sym":"Rm","group":"T3","hi":false,"short_en":"Repo Map","short_pt":"Mapa Repo","title_en":"Machine-Readable Repository Map","title_pt":"Mapa de Repositório Legível por Máquina","desc_en":"Situational at S0 (< 30 files, where targeted reads suffice — imposing a graph tool on a tiny repo violates Simplicity CAPE-T1-01).","desc_pt":"Situacional em S0 (< 30 arquivos, onde leituras direcionadas bastam — impor grafo em repositório mínimo viola Simplicidade CAPE-T1-01)."},{"id":"CAPE-G-01","num":"G-01","sym":"Vg","group":"G","hi":true,"short_en":"Verify First","short_pt":"Verif. Antes","title_en":"Verification Before Generation","title_pt":"Verificação Antes da Geração","desc_en":"The agent cannot grade its own homework. It MUST write a test (unit, property-based, or schema validation), run it to prove it fails, write the implementation, run it again to prove it passes.","desc_pt":"O agente não pode corrigir sua própria lição de casa. Ele DEVE escrever um teste (unitário, baseado em propriedades, ou validação de schema), executá-lo para provar que falha, escrever a…"},{"id":"CAPE-G-02","num":"G-02","sym":"Sd","group":"G","hi":true,"short_en":"Scope Determ.","short_pt":"Determ. Esc.","title_en":"Scope Determinism","title_pt":"Determinismo de Escopo","desc_en":"The agent's scope MUST be strictly limited to the prompt. Don't modify any file, function, or configuration not explicitly required by the task.","desc_pt":"O escopo do agente DEVE ser estritamente limitado ao prompt. Não modificar nenhum arquivo, função ou configuração não explicitamente exigido pela tarefa."},{"id":"CAPE-G-03","num":"G-03","sym":"Co","group":"G","hi":false,"short_en":"Contracts","short_pt":"Contratos","title_en":"Contracts Over Conventions","title_pt":"Contratos Sobre Convenções","desc_en":"The agent MUST rely on static typing, OpenAPI specs, or explicit schemas. It cannot guess intent or rely on tribal knowledge.","desc_pt":"O agente DEVE se apoiar em tipagem estática, especificações OpenAPI, ou schemas explícitos. Não pode adivinhar intenção ou depender de conhecimento tribal."},{"id":"CAPE-G-04","num":"G-04","sym":"Pd","group":"G","hi":false,"short_en":"Prog. Discl.","short_pt":"Divulg. Prog.","title_en":"Progressive Disclosure","title_pt":"Divulgação Progressiva","desc_en":"The agent must NOT blindly read massive directories. It must use targeted reads to fetch only the necessary, precise context.","desc_pt":"O agente não deve ler diretórios massivos às cegas. Deve usar leituras direcionadas para buscar apenas o contexto necessário e preciso."},{"id":"CAPE-G-05","num":"G-05","sym":"Ea","group":"G","hi":true,"short_en":"Explicit Auth","short_pt":"Autoriz. Exp.","title_en":"Explicit Authorization","title_pt":"Autorização Explícita","desc_en":"The agent MUST pause and request human confirmation before executing any destructive, deployment, or environment-altering command.","desc_pt":"O agente DEVE pausar e solicitar confirmação humana antes de executar qualquer comando destrutivo, de deploy, ou que altere o ambiente."},{"id":"CAPE-G-06","num":"G-06","sym":"Au","group":"G","hi":false,"short_en":"Audit Trail","short_pt":"Auditável","title_en":"Action Auditability","title_pt":"Auditabilidade de Ação","desc_en":"The agent MUST produce a structured log of every file modified, decision made, and rationale — equivalent to an automatically generated commit message and PR description.","desc_pt":"O agente DEVE produzir um log estruturado de todo arquivo modificado, decisão tomada e raciocínio — equivalente a uma mensagem de commit e descrição de PR geradas automaticamente."},{"id":"CAPE-G-07","num":"G-07","sym":"Ib","group":"G","hi":false,"short_en":"Idemp. Ops","short_pt":"Idemp. Ops","title_en":"Idempotency by Default","title_pt":"Idempotência por Padrão","desc_en":"Agent operations MUST be safe to re-run. If uncertain about current state, verify before writing.","desc_pt":"Operações do agente DEVEM ser seguras para reexecutar. Se houver incerteza sobre o estado atual, verificar antes de escrever."},{"id":"CAPE-G-08","num":"G-08","sym":"Bm","group":"G","hi":false,"short_en":"BOM Integrity","short_pt":"Integr. BOM","title_en":"Bill-of-Materials Integrity","title_pt":"Integridade do Bill-of-Materials","desc_en":"The agent MUST NOT introduce a dependency, model, dataset, external AI service, or installed agent capability (agent skills, rules, MCP/tool servers) that is not declared in the project's…","desc_pt":"O agente NÃO DEVE introduzir uma dependência, modelo, dataset, serviço de IA externo ou capacidade instalada de agente (skills, rules, servidores MCP/ferramentas) que não esteja declarada no…"},{"id":"CAPE-E-01","num":"E-01","sym":"Io","group":"E","hi":false,"short_en":"Imitate First","short_pt":"Imitar Antes","title_en":"Imitation Over Abstraction","title_pt":"Imitação Sobre Abstração","desc_en":"Within an existing framework, the agent MUST mimic existing patterns. If a specific component exists, it must use it instead of inventing a new one.","desc_pt":"Dentro de um framework existente, o agente DEVE imitar padrões já existentes. Se um componente específico existe, deve usá-lo em vez de inventar um novo."},{"id":"CAPE-E-02","num":"E-02","sym":"Rl","group":"E","hi":false,"short_en":"Raw vs Libs","short_pt":"Bruto vs Libs","title_en":"Raw Code vs. Libraries","title_pt":"Código Bruto vs. Bibliotecas","desc_en":"Raw code for simple CRUD operations (AI generation is cheap). For complex, evolving logic (ORMs), it MUST import established libraries.","desc_pt":"Código bruto para operações CRUD simples (geração por IA é barata). Para lógica complexa e evolutiva (ORMs), DEVE importar bibliotecas estabelecidas."},{"id":"CAPE-E-03","num":"E-03","sym":"Rh","group":"E","hi":false,"short_en":"Rigid Handoff","short_pt":"Saída Rígida","title_en":"Rigid Output Handoffs","title_pt":"Entregas de Saída Rígidas","desc_en":"When analyzing data or communicating between steps, output MUST be structured — never conversational summaries.","desc_pt":"Ao analisar dados ou comunicar entre etapas, a saída DEVE ser estruturada — nunca resumos conversacionais."},{"id":"CAPE-X-01","num":"X-01","sym":"Nb","group":"X","hi":true,"short_en":"No Boy Scout","short_pt":"Sem Boy Sc.","title_en":"DO NOT use the \"Boy Scout Rule\"","title_pt":"NÃO usar a \"Boy Scout Rule\"","desc_en":"The agent must never \"clean up\" unrelated code, fix adjacent linting, or rename variables outside its exact scope.","desc_pt":"O agente nunca deve \"limpar\" código não relacionado, corrigir linting adjacente, ou renomear variáveis fora do seu escopo exato."},{"id":"CAPE-X-02","num":"X-02","sym":"Nd","group":"X","hi":false,"short_en":"No Early DRY","short_pt":"Sem DRY Prem.","title_en":"DO NOT do premature DRY","title_pt":"NÃO fazer DRY prematuro","desc_en":"The agent must not extract similar logic across different business domains into shared abstractions.","desc_pt":"O agente não deve extrair lógica similar entre domínios de negócio diferentes em abstrações compartilhadas."},{"id":"CAPE-X-03","num":"X-03","sym":"Ne","group":"X","hi":true,"short_en":"No Silent Err","short_pt":"Sem Engolir","title_en":"DO NOT swallow errors","title_pt":"NÃO engolir erros","desc_en":"If the agent lacks context or a command fails, it MUST fail loudly and stop. Never silently guess an alternative path.","desc_pt":"Se o agente não tem contexto ou um comando falha, DEVE falhar ruidosamente e parar. Nunca adivinhar silenciosamente um caminho alternativo."}],"SHAPE":[{"id":"SHAPE-01","num":"01","sym":"Is","group":"T1","hi":true,"short_en":"Intent Spec","short_pt":"Intent Spec","title_en":"Atomic Intent Spec (STORY-NNN)","title_pt":"Intent Spec Atômica (STORY-NNN)","desc_en":"Machine-canonical story files (docs/stories/STORY-NNN.md) capturing business value and acceptance criteria without monolithic backlog merge conflicts.","desc_pt":"Arquivos canônicos de história (docs/stories/STORY-NNN.md) com valor e critérios de aceite sem conflitos de merge em enxames paralelos."},{"id":"SHAPE-02","num":"02","sym":"Cp","group":"T1","hi":true,"short_en":"Commit Prov.","short_pt":"Proced. Git","title_en":"ISO/IEC 14764 Commit Provenance","title_pt":"Procedência de Commit ISO/IEC 14764","desc_en":"Replaces vague chore: commits with 4 orthogonal maintenance types (feat | fix | adapt | refactor) plus Author-mode, Risk, and Refs trailers.","desc_pt":"Substitui chore: vagos pelos 4 tipos ortogonais da ISO/IEC 14764 (feat | fix | adapt | refactor) com trailers Author-mode, Risk e Refs."},{"id":"SHAPE-03","num":"03","sym":"Hk","group":"T2","hi":false,"short_en":"commit-msg","short_pt":"Hook Git","title_en":"Zero-Dependency commit-msg Hook","title_pt":"Hook commit-msg Sem Dependências","desc_en":"Validates commit grammar, domain/module scopes from .cape/commit-standards.conf, required authorship trailers, and ADR linkage on breaking changes.","desc_pt":"Valida gramática, escopos domínio/módulo via .cape/commit-standards.conf, trailers de autoria e vínculo de ADR em breaking changes (!)."},{"id":"SHAPE-04","num":"04","sym":"Dp","group":"T2","hi":true,"short_en":"Dual-Plane","short_pt":"Dual-Plane","title_en":"Dual-Plane Projections","title_pt":"Projeções Dual-Plane","desc_en":"Deterministically renders human ROADMAP.projected.md and STORIES.projected.md views from atomic story files via render_projections.py.","desc_pt":"Renderiza deterministicamente visões humanas ROADMAP.projected.md e STORIES.projected.md a partir das stories atômicas via render_projections.py."},{"id":"SHAPE-05","num":"05","sym":"Ta","group":"T2","hi":false,"short_en":"Type-1 ADR","short_pt":"ADR Tipo 1","title_en":"Type-1 Architecture Decision Record","title_pt":"ADR Tipo 1 (Decisões Irreversíveis)","desc_en":"Mandatory decision: ADR-NNN linkage for irreversible architectural choices and breaking changes (!), avoiding boilerplate for reversible Type-2 tweaks.","desc_pt":"Vínculo obrigatório decision: ADR-NNN para escolhas arquiteturais irreversíveis e breaking changes (!), evitando burocracia em decisões Tipo 2."}],"CASE":[{"id":"CASE-T1-01","num":"T1-01","sym":"Pc","group":"T1","hi":true,"short_en":"Measured Contrast","short_pt":"Contraste Medido","title_en":"Measured Contrast","title_pt":"Contraste Medido","desc_en":"Every text, control boundary and accent is measured against every surface it sits on. Text never drops below 4.5:1; primary text holds 7:1.","desc_pt":"Todo texto é medido contra cada superfície pela razão de contraste WCAG 2.2: principal em 7:1, demais nunca abaixo de 4,5:1."},{"id":"CASE-T1-02","num":"T1-02","sym":"Np","group":"T1","hi":true,"short_en":"No Pure Polarities","short_pt":"Sem Polar. Pura","title_en":"No Absolute Polarities","title_pt":"Sem Polaridades Absolutas","desc_en":"Never use #000000 as a background under bright text, nor #FFFFFF under pure black text. Surface luminance must be capped and floored to protect pupil accommodation.","desc_pt":"Evita #000000 e #FFFFFF puros nas superfícies para proteger acomodação pupilar e evitar halação corneana."},{"id":"CASE-T1-03","num":"T1-03","sym":"Ns","group":"T1","hi":true,"short_en":"Neutral Scaffolding","short_pt":"Estrutura Neutra","title_en":"Chromatically Neutral Scaffolding","title_pt":"Arcabouço Cromaticamente Neutro","desc_en":"Structural layout elements (table borders, cell dividers, tree-view lines) must never visually compete with the primary data payload.","desc_pt":"Divisores e grades decorativos permanecem sutis para nunca competir visualmente com os dados."},{"id":"CASE-T1-04","num":"T1-04","sym":"Fa","group":"T1","hi":false,"short_en":"Foveal Acuity","short_pt":"Acuidade Foveal","title_en":"Foveal Acuity Priority","title_pt":"Prioridade de Acuidade Foveal","desc_en":"Information density must never compromise the critical mass required for character identification.","desc_pt":"Densidade nunca compromete a identificação de caracteres: quanto menor a fonte, maior o peso e o contraste perceptual."},{"id":"CASE-T1-05","num":"T1-05","sym":"Cl","group":"T1","hi":true,"short_en":"Chromatic Luminance","short_pt":"Luminância Unif.","title_en":"Chromatic Luminance Uniformity","title_pt":"Uniformidade de Luminância Cromática","desc_en":"Semantic status accents (success, warning, error, info) sharing the same functional plane must maintain uniform perceptual lightness (L).","desc_pt":"Acentos semânticos (sucesso, aviso, perigo, info) no mesmo plano mantêm luminosidade perceptual OKLCH (L) uniforme."},{"id":"CASE-T2-01","num":"T2-01","sym":"Dd","group":"T2","hi":false,"short_en":"Data Density","short_pt":"Densidade Dados","title_en":"Data Density Optimization","title_pt":"Otimização de Densidade Analítica","desc_en":"When designing desktop analytical applications, data grids, or operational consoles (> 1 hour continuous sessions).","desc_pt":"Em painéis densos e sessões longas (> 1h), usa degraus sutis de luminância (ΔL ≤ 0.04) em vez de linhas pesadas."},{"id":"CASE-T2-02","num":"T2-02","sym":"Al","group":"T2","hi":false,"short_en":"Ambient Lux","short_pt":"Resil. à Luz","title_en":"Ambient Lux Resilience","title_pt":"Resiliência à Iluminação Ambiente","desc_en":"When interfaces operate on mobile devices, field screens, or environments with uncontrolled outdoor/direct lighting (> 2,000 lux).","desc_pt":"Em telas móveis ou uso externo (> 2.000 lux), exige polaridade positiva e 7:1 no texto principal e secundário."},{"id":"CASE-T2-03","num":"T2-03","sym":"Cb","group":"T2","hi":false,"short_en":"Circadian Balance","short_pt":"Equil. Circadiano","title_en":"Circadian & Surrounding Balance","title_pt":"Equilíbrio Circadiano e de Entorno","desc_en":"When software operates continuously across day/night cycles without human reconfiguration.","desc_pt":"Ajusta a luminância da tela à iluminação real do ambiente em operação contínua dia/noite, evitando fadiga ocular."},{"id":"CASE-T2-04","num":"T2-04","sym":"Le","group":"T2","hi":true,"short_en":"Luminance Elevation","short_pt":"Elev. Luminância","title_en":"Elevation via Luminance, Not Shadows","title_pt":"Elevação por Luminância, Não Sombras","desc_en":"When rendering z-index layers (modals, dropdowns, flyouts, tooltips) on dark surfaces.","desc_pt":"Em superfícies escuras, modais e camadas elevam-se com incrementos sucessivos de luminosidade (base < raised < overlay)."},{"id":"CASE-T2-05","num":"T2-05","sym":"Ca","group":"T2","hi":false,"short_en":"Chromatic Atten.","short_pt":"Aten. Cromática","title_en":"Chromatic Attenuation on Dark Bases","title_pt":"Atenuação Cromática em Fundos Escuros","desc_en":"When displaying alerts, badges, or syntax highlighting on dark/muted surfaces.","desc_pt":"Reduz croma (C) e eleva luminosidade (L) de acentos no modo escuro para eliminar vibração óptica (cromostereopsia)."},{"id":"CASE-T2-06","num":"T2-06","sym":"Cs","group":"T2","hi":false,"short_en":"Contrast Stepping","short_pt":"Degraus Contraste","title_en":"Configurable Contrast Stepping","title_pt":"Degraus Configuráveis de Contraste","desc_en":"In mission-critical data monitoring where operators have variable visual acuity or severe astigmatism.","desc_pt":"Em monitoramento crítico, oferece presets de contraste (Soft, Standard, High-Contrast) para diferentes acuidades visuais."},{"id":"CASE-T3-01","num":"T3-01","sym":"Pf","group":"T3","hi":false,"short_en":"Paper-First Base","short_pt":"Base Papel","title_en":"Paper-First Base","title_pt":"Base Papel para Leitura Longa","desc_en":"When building interfaces dedicated to sustained long-form reading or markdown documentation (> 2 hours).","desc_pt":"Em leitura prolongada (> 2h) ou documentação, prefere superfícies quentes de baixa refletância (light-warm)."},{"id":"CASE-T3-02","num":"T3-02","sym":"Wc","group":"T3","hi":false,"short_en":"Weight Comp.","short_pt":"Comp. de Peso","title_en":"Render Engine Weight Compensation","title_pt":"Compensação de Peso por Motor Gráfico","desc_en":"When font-smoothing discrepancies between OS text engines (e.g., macOS CoreText vs. Linux FreeType) alter perceived font weights on dark backgrounds.","desc_pt":"Ajusta peso percebido entre motores de fonte (CoreText vs. FreeType) quando texto claro em fundo escuro afina."},{"id":"CASE-T3-03","num":"T3-03","sym":"Tn","group":"T3","hi":false,"short_en":"Tabular Numerals","short_pt":"Números Tabulares","title_en":"Tabular Numeric Stabilization","title_pt":"Estabilização Numérica Tabular","desc_en":"In interfaces displaying real-time data, financial ledgers, or metric comparison tables. Mandating tabular (monospaced) figures to avoid visual jitter.","desc_pt":"Impõe algarismos tabulares (tabular-nums) em métricas, tabelas e séries em tempo real para eliminar trepidação visual."},{"id":"CASE-X-01","num":"X-01","sym":"Px","group":"X","hi":true,"short_en":"No Pure #000/#FFF","short_pt":"Sem #000/#FFF","title_en":"DO NOT pair pure #000000 with pure #FFFFFF","title_pt":"NÃO combinar #000000 puro com #FFFFFF puro","desc_en":"Induces extreme corneal halation and retinal after-images, creating ocular strain in users with astigmatism.","desc_pt":"Causa halação corneana extrema e pós-imagem retiniana, provocando fadiga ocular intensa especialmente em astigmatismo."},{"id":"CASE-X-02","num":"X-02","sym":"Wx","group":"X","hi":false,"short_en":"No Eyeballing","short_pt":"Sem Olhômetro","title_en":"DO NOT approve contrast by eye","title_pt":"NÃO aprovar contraste a olho","desc_en":"A palette that looks fine on one calibrated display fails on another. Contrast must be measured by the linter.","desc_pt":"Uma paleta que parece boa num monitor calibrado falha em outro; o contraste precisa ser medido pelo linter."},{"id":"CASE-X-03","num":"X-03","sym":"Sx","group":"X","hi":true,"short_en":"No Dark Shadows","short_pt":"Sem Sombra Escura","title_en":"DO NOT use black drop shadows on dark surfaces","title_pt":"NÃO usar sombras pretas em superfícies escuras","desc_en":"Drop shadows are optically invisible on dark backgrounds. Z-index elevation on dark themes must be expressed strictly via surface luminance stepping (CASE-T2-04).","desc_pt":"Sombras escuras desaparecem em fundos escuros; expresse elevação exclusivamente por degraus de luminância (CASE-T2-04)."},{"id":"CASE-X-04","num":"X-04","sym":"Hx","group":"X","hi":false,"short_en":"No Hue-Only State","short_pt":"Sem Estado Só Cor","title_en":"DO NOT convey state exclusively via Hue","title_pt":"NÃO comunicar estado apenas por matiz","desc_en":"Color vision deficiencies and ambient glare wash out hue discrimination. Every semantic state must pair color with shape, icon, or explicit typography.","desc_pt":"Daltonismo e reflexo ambiente anulam cores isoladas; combine sempre cor com forma, ícone ou rótulo textual explícito."},{"id":"CASE-X-05","num":"X-05","sym":"Ox","group":"X","hi":false,"short_en":"No Opposing Hues","short_pt":"Sem Prim. Opostas","title_en":"DO NOT use saturated opposing primaries on dark surfaces","title_pt":"NÃO combinar primárias saturadas em fundo escuro","desc_en":"Saturated red-blue or green-red pairings on dark planes cause chromostereopsis (inability of the lens to focus both wavelengths simultaneously), causing headaches and visual blur.","desc_pt":"Pares saturados como vermelho-azul ou verde-vermelho no escuro causam cromostereopsia, desconforto e borramento visual."}],"CONC":[{"id":"CONC-01","num":"01","sym":"Ct","group":"T1","hi":true,"short_en":"FOSS Catalog","short_pt":"Catál. FOSS","title_en":"Curated OSI-FOSS Tool Catalog","title_pt":"Catálogo Curado OSI-FOSS","desc_en":"Maps each tool-enforceable CAPE-* and CASE-* code to one genuinely OSI-licensed tool (avoiding open-core lock-in) across tier1-3, cape4ai, and case catalogs.","desc_pt":"Mapeia cada código CAPE-* e CASE-* automatizável para uma ferramenta genuinamente OSI-FOSS (sem ciladas open-core) nos catálogos YAML."},{"id":"CONC-02","num":"02","sym":"Pv","group":"T2","hi":false,"short_en":"Providers","short_pt":"Provedores","title_en":"Enterprise Provider Overlays","title_pt":"Overlays Corporativos (.cape/providers.yaml)","desc_en":"Overrides any FOSS catalog slot with existing commercial platforms (Datadog, Snyk, LaunchDarkly) while preserving open standards at code boundaries.","desc_pt":"Sobrepõe qualquer slot FOSS com plataformas comerciais já contratadas mantendo padrões abertos (OpenTelemetry, OpenFeature, CycloneDX, DTCG) na borda."},{"id":"CONC-03","num":"03","sym":"Tp","group":"T2","hi":false,"short_en":"Templates","short_pt":"Templates","title_en":"Delivery Templates (CI / Hooks / Tasks)","title_pt":"Templates de Entrega (CI / Hooks / Tasks)","desc_en":"Ships ready-to-wire templates for GitHub Actions, Gitea CI, Taskfile.yml, CAFE gates, pre-commit hooks, and agent rules.","desc_pt":"Fornece templates prontos para GitHub Actions, Gitea CI, Taskfile.yml, gates CAFE, pre-commit hooks e regras de agente."},{"id":"CONC-04","num":"04","sym":"Cz","group":"T1","hi":true,"short_en":"Concretizer","short_pt":"Concretizer","title_en":"CA Concretizer Skill","title_pt":"Skill CA Concretizer","desc_en":"Consumes cape-evaluator findings (or plain governance requests) and wires concrete tools and verification scripts directly into the repository.","desc_pt":"Consome achados do cape-evaluator (ou pedidos diretos) e instala ferramentas e scripts de verificação concretos no repositório."}]}}</script>
+  <script>
+    // Bilingual PT / EN switcher
+    function toggleLang() {
+      const current = document.documentElement.getAttribute("data-lang") || "en";
+      const next = current === "pt" ? "en" : "pt";
+      document.documentElement.setAttribute("data-lang", next);
+      document.documentElement.setAttribute("lang", next === "pt" ? "pt-BR" : "en");
+      try { localStorage.setItem("caae_lang", next); } catch {}
+    }
+
+    // Modern Web Guidance two-state color-scheme override (preserves system default when matching OS)
+    function getSystemScheme() {
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function getRenderedScheme() {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta && (meta.content === "light" || meta.content === "dark")) return meta.content;
+      return getSystemScheme();
+    }
+    function updateThemeLabel() {
+      const scheme = getRenderedScheme();
+      const name = scheme === "dark" ? "Slate Dark" : "Warm Light";
+      const pt = document.querySelector("[data-theme-pt]");
+      const en = document.querySelector("[data-theme-en]");
+      if (pt) pt.textContent = "Tema: " + name;
+      if (en) en.textContent = "Theme: " + name;
+    }
+    function toggleColorScheme() {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      const next = getRenderedScheme() === "dark" ? "light" : "dark";
+      const sys = getSystemScheme();
+      try {
+        if (next === sys) {
+          localStorage.removeItem("caae_color_scheme");
+          meta.content = "light dark";
+        } else {
+          localStorage.setItem("caae_color_scheme", next);
+          meta.content = next;
+        }
+      } catch {
+        meta.content = next;
+      }
+      updateThemeLabel();
+    }
+    window.addEventListener("storage", (e) => {
+      if (e.key === "caae_color_scheme") {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        meta.content = (e.newValue === "light" || e.newValue === "dark") ? e.newValue : "light dark";
+        updateThemeLabel();
+      }
+    });
+    document.addEventListener("DOMContentLoaded", updateThemeLabel);
+
+    // Modern Web Guidance Invoker Commands copy button + fallback + VoiceOver deduping
+    const copyTimers = new WeakMap();
+    let lastAnnouncement = "";
+
+    function legacyCopy(text) {
+      const prev = document.activeElement;
+      const field = Object.assign(document.createElement("textarea"), { value: text });
+      field.setAttribute("readonly", "");
+      field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+      document.body.append(field);
+      field.select();
+      try { return document.execCommand("copy"); }
+      finally {
+        field.remove();
+        prev?.focus({ preventScroll: true });
+      }
+    }
+
+    function reportCopy(button, ok) {
+      const tip = button.nextElementSibling;
+      clearTimeout(copyTimers.get(button));
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      const isPt = (document.documentElement.getAttribute("data-lang") || "en") === "pt";
+      let msg = ok ? (isPt ? "Copiado" : "Copied") : (isPt ? "Falhou" : "Copy failed");
+      if (msg === lastAnnouncement) msg += "\u00A0";
+      lastAnnouncement = msg;
+      if (tip) tip.textContent = "";
+      void button.offsetWidth;
+      button.setAttribute(ok ? "data-copied" : "data-failed", "");
+      if (tip) requestAnimationFrame(() => { tip.textContent = msg; });
+      copyTimers.set(button, setTimeout(() => {
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        if (tip) tip.textContent = "";
+      }, 2000));
+    }
+
+    async function runCopy(button, target) {
+      const text = target.matches("input, textarea") ? target.value : target.innerText.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        reportCopy(button, true);
+      } catch {
+        reportCopy(button, legacyCopy(text));
+      }
+    }
+
+    if ("CommandEvent" in window) {
+      document.addEventListener("command", (event) => {
+        if (event.command === "--copy") runCopy(event.source, event.target);
+      }, true);
+    } else {
+      document.addEventListener("click", (event) => {
+        if (event.defaultPrevented) return;
+        const button = event.target.closest('button[command="--copy"]');
+        if (!button) return;
+        const target = document.getElementById(button.getAttribute("commandfor"));
+        if (target) runCopy(button, target);
+      });
+    }
+
+    // Periodic Map rendered from canonical build_monorepo.py JSON (CAPE-T1-03)
+    const GROUP_LABELS = {
+      T1: { en: "Tier 1 · Mandatory", pt: "Tier 1 · Obrigatório" },
+      T2: { en: "Tier 2 · Conditional", pt: "Tier 2 · Condicional" },
+      T3: { en: "Tier 3 · Situational", pt: "Tier 3 · Situacional" },
+      G:  { en: "CAPE4AI · Guardrails", pt: "CAPE4AI · Guardrails" },
+      E:  { en: "CAPE4AI · Strategies", pt: "CAPE4AI · Estratégias" },
+      X:  { en: "Prohibited", pt: "Proibição" }
+    };
+
+    const MOD_ORDER = ["CAFE", "CAPE", "SHAPE", "CASE", "CONC"];
+    const MOD_ACCENT = {
+      CAFE: "var(--m-cafe)",
+      CAPE: "var(--m-cape)",
+      SHAPE: "var(--m-shape)",
+      CASE: "var(--m-case)",
+      CONC: "var(--m-conc)"
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadPeriodicData() {
+      const tag = document.getElementById("caae-map-data");
+      if (tag && tag.textContent) {
+        try {
+          const parsed = JSON.parse(tag.textContent);
+          if (parsed && parsed.elements) return parsed;
+        } catch {}
+      }
+      const res = await fetch("./periodic-map.json");
+      if (!res.ok) throw new Error("Failed to load periodic-map.json");
+      return res.json();
+    }
+
+    function initPeriodicMap(data) {
+      const mods = data.modules;
+      const elems = data.elements;
+      const pop = document.getElementById("pop");
+      const B = document.getElementById("B");
+      const A = document.getElementById("A");
+
+      function selectElement(modKey, item) {
+        const mod = mods[modKey];
+        const grp = GROUP_LABELS[item.group] || { en: item.group, pt: item.group };
+        document.querySelectorAll('.cell[aria-expanded="true"]').forEach((c) => c.setAttribute("aria-expanded", "false"));
+        document.querySelectorAll(`.cell[data-id="${CSS.escape(item.id)}"]`).forEach((c) => c.setAttribute("aria-expanded", "true"));
+        pop.style.setProperty("--pop-accent", MOD_ACCENT[modKey] || "var(--case-accent-primary)");
+        pop.innerHTML =
+          `<div class="pop-head">` +
+            `<span class="pop-code">${escapeHtml(item.id)}</span>` +
+            `<strong><span lang-pt>${escapeHtml(item.title_pt)}</span><span lang-en>${escapeHtml(item.title_en)}</span></strong>` +
+            `<span class="pop-role">(${escapeHtml(mod.name)} · <span lang-pt>${escapeHtml(mod.role_pt)} · ${escapeHtml(grp.pt)}</span><span lang-en>${escapeHtml(mod.role_en)} · ${escapeHtml(grp.en)}</span>)</span>` +
+          `</div>` +
+          `<div class="pop-desc">` +
+            `<span lang-pt>${escapeHtml(item.desc_pt)} <a class="pop-link" href="${escapeHtml(mod.doc_pt)}">Ler nos docs →</a></span>` +
+            `<span lang-en>${escapeHtml(item.desc_en)} <a class="pop-link" href="${escapeHtml(mod.doc_en)}">Read the docs →</a></span>` +
+          `</div>`;
+      }
+
+      function makeCell(modKey, item) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cell";
+        b.dataset.mod = modKey;
+        b.dataset.g = item.group;
+        b.dataset.hi = item.hi ? "1" : "0";
+        b.dataset.id = item.id;
+        const prefix = item.group === "X" ? "Prohibition — " : "";
+        b.setAttribute("aria-label", `${item.id} (${prefix}${item.title_en})`);
+        b.setAttribute("aria-expanded", "false");
+        b.innerHTML =
+          `<span class="n">${escapeHtml(item.num)}</span>` +
+          `<span class="s">${escapeHtml(item.sym)}</span>` +
+          `<span class="t"><span lang-pt>${escapeHtml(item.short_pt)}</span><span lang-en>${escapeHtml(item.short_en)}</span></span>`;
+        b.addEventListener("click", () => selectElement(modKey, item));
+        return b;
+      }
+
+      function addRowLabel(text, row) {
+        const d = document.createElement("div");
+        d.className = "fl";
+        d.style.gridRow = row;
+        d.textContent = text;
+        B.appendChild(d);
+        return d;
+      }
+
+      // Desktop 14-column Periodic Silhouette
+      // Row 1-2: CAFE pace bar above body
+      addRowLabel("CAFE — fluid → hardening → production", 1).style.marginBlockStart = "0";
+      (elems.CAFE || []).forEach((item, idx) => {
+        const el = makeCell("CAFE", item);
+        el.style.gridRow = 2;
+        el.style.gridColumn = 1 + idx;
+        B.appendChild(el);
+      });
+
+      // Rows 3-7: Main body (CAPE cols 1..38 contiguous, 3 dashed spacer cells, SHAPE cols 10..14 on row 7)
+      const mainSlots = [];
+      const rowCols = {
+        1: [1, 14],
+        2: [1, 2, 9, 10, 11, 12, 13, 14],
+        3: [1, 2, 9, 10, 11, 12, 13, 14]
+      };
+      for (let r = 1; r <= 5; r++) {
+        (rowCols[r] || Array.from({ length: 14 }, (_, i) => i + 1)).forEach((c) => mainSlots.push([r + 2, c]));
+      }
+      const capeItems = elems.CAPE || [];
+      const shapeItems = elems.SHAPE || [];
+      const spacerCount = Math.max(0, mainSlots.length - capeItems.length - shapeItems.length);
+      mainSlots.forEach(([r, c], i) => {
+        let el;
+        if (i < capeItems.length) {
+          el = makeCell("CAPE", capeItems[i]);
+        } else if (i < capeItems.length + spacerCount) {
+          el = document.createElement("div");
+          el.className = "ghost";
+          el.setAttribute("aria-hidden", "true");
+        } else {
+          const sItem = shapeItems[i - capeItems.length - spacerCount];
+          el = sItem ? makeCell("SHAPE", sItem) : Object.assign(document.createElement("div"), { className: "ghost" });
+        }
+        el.style.gridRow = r;
+        el.style.gridColumn = c;
+        B.appendChild(el);
+      });
+
+      // Row 8-10: Extensions f-block (CASE tiers on row 9; CASE prohibitions left + Concretizations right on row 10)
+      addRowLabel("EXTENSIONS — CASE (T1–T3 · X) · Concretizations", 8);
+      const caseItems = elems.CASE || [];
+      const caseTiered = caseItems.filter((x) => x.group !== "X");
+      const caseProhib = caseItems.filter((x) => x.group === "X");
+      caseTiered.forEach((item, idx) => {
+        const el = makeCell("CASE", item);
+        el.style.gridRow = 9;
+        el.style.gridColumn = 1 + idx;
+        B.appendChild(el);
+      });
+      caseProhib.forEach((item, idx) => {
+        const el = makeCell("CASE", item);
+        el.style.gridRow = 10;
+        el.style.gridColumn = 1 + idx;
+        B.appendChild(el);
+      });
+      const concItems = elems.CONC || [];
+      const concStartCol = Math.max(caseProhib.length + 2, 15 - concItems.length);
+      concItems.forEach((item, idx) => {
+        const el = makeCell("CONC", item);
+        el.style.gridRow = 10;
+        el.style.gridColumn = concStartCol + idx;
+        B.appendChild(el);
+      });
+
+      // Narrow/Mobile Block Layout sharing the exact same canonical data
+      function makeBlock(modKey, showGroups, cols) {
+        const s = document.createElement("section");
+        s.className = "block";
+        s.dataset.mod = modKey;
+        s.style.setProperty("--c", cols);
+        const mod = mods[modKey];
+        s.innerHTML = `<h3>${escapeHtml(mod.name)}<span><span lang-pt>${escapeHtml(mod.role_pt)}</span><span lang-en>${escapeHtml(mod.role_en)}</span></span></h3>`;
+        const w = document.createElement("div");
+        w.className = "cells";
+        s.appendChild(w);
+        let lastGrp = "";
+        (elems[modKey] || []).forEach((item) => {
+          if (showGroups && item.group !== lastGrp) {
+            lastGrp = item.group;
+            const g = document.createElement("div");
+            g.className = "grp";
+            const gl = GROUP_LABELS[lastGrp] || { en: lastGrp, pt: lastGrp };
+            g.innerHTML = `<span lang-pt>${escapeHtml(gl.pt)}</span><span lang-en>${escapeHtml(gl.en)}</span>`;
+            w.appendChild(g);
+          }
+          w.appendChild(makeCell(modKey, item));
+        });
+        return s;
+      }
+
+      const makeSep = (t) => Object.assign(document.createElement("div"), { className: "ext-sep", textContent: t });
+      A.append(
+        makeBlock("CAFE", false, 6),
+        makeSep("PACE → RIGOR"),
+        makeBlock("CAPE", true, 9),
+        makeBlock("SHAPE", false, 5),
+        makeSep("EXTENSIONS"),
+        makeBlock("CASE", true, 7),
+        makeBlock("CONC", false, 4)
+      );
+
+      // Legend & Focus Chips
+      document.getElementById("legend").innerHTML =
+        MOD_ORDER.map((m) => `<span data-mod="${m}"><i></i>${escapeHtml(mods[m].name)}</span>`).join("") +
+        `<span><span lang-pt>Intensidade = tier (T1 mais forte) · borda tracejada ✕ = proibição</span><span lang-en>Intensity = tier (T1 strongest) · dashed ✕ border = prohibition</span></span>`;
+
+      let dens = "hi";
+      let focus = null;
+
+      function applyFilters() {
+        document.querySelectorAll("#A .cell").forEach((c) => c.classList.toggle("hide", dens === "hi" && c.dataset.hi === "0"));
+        document.querySelectorAll("#A .grp").forEach((g) => {
+          let n = g.nextElementSibling;
+          let visible = false;
+          while (n && !n.classList.contains("grp")) {
+            if (!n.classList.contains("hide")) visible = true;
+            n = n.nextElementSibling;
+          }
+          g.classList.toggle("hide", !visible);
+        });
+        document.querySelectorAll("#B .cell").forEach((c) => c.classList.toggle("dim", dens === "hi" && c.dataset.hi === "0"));
+        document.getElementById("map").classList.toggle("focus-on", Boolean(focus));
+        document.querySelectorAll("#map .cell").forEach((c) => c.classList.toggle("on", c.dataset.mod === focus));
+      }
+
+      document.getElementById("dens").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        dens = b.dataset.v;
+        document.querySelectorAll("#dens button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        applyFilters();
+      });
+
+      const chips = document.getElementById("chips");
+      MOD_ORDER.forEach((m) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.dataset.mod = m;
+        b.setAttribute("aria-pressed", "false");
+        b.textContent = mods[m].name;
+        b.addEventListener("click", () => {
+          focus = focus === m ? null : m;
+          chips.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.mod === focus)));
+          applyFilters();
+        });
+        chips.appendChild(b);
+      });
+
+      applyFilters();
+    }
+
+    loadPeriodicData().then(initPeriodicMap).catch(() => {
+      const pop = document.getElementById("pop");
+      if (pop) pop.textContent = "Unable to load periodic-map.json.";
+    });
+
+    // Modern animated terminal simulator (respects prefers-reduced-motion & WCAG 2.2.2 Pause/Stop)
+    (function initTerminalDemo() {
+      const root = document.getElementById("demoTerminal");
+      const body = document.getElementById("termBody");
+      const stageEl = document.getElementById("termStage");
+      const progressEl = document.getElementById("termProgress");
+      const counterEl = document.getElementById("termCounter");
+      const toggleBtn = document.getElementById("termToggleBtn");
+      const toggleIcon = document.getElementById("termToggleIcon");
+      const toggleLabel = document.getElementById("termToggleLabel");
+      const replayBtn = document.getElementById("termReplayBtn");
+      const stepBtns = Array.from(root?.querySelectorAll("[data-step]") || []);
+      const artifactCards = Array.from(document.querySelectorAll(".artifact-card[data-artifact]"));
+      if (!root || !body || !stageEl || !toggleBtn || !replayBtn) return;
+
+      const SCENES = [
+        {
+          key: "fluid",
+          stageLabel: "fluid",
+          color: "var(--term-amber)",
+          artifact: null,
+          cmd: 'agent "build a CSV import page with mock data"',
+          thinking: "scaffolding fluid prototype…",
+          lines: [
+            { tone: "warn", badge: ["zone", "CAFE · fluid"], text: "mocks + ephemeral storage ", dim: "(.env* write guard active)" },
+            { tone: "ok", check: true, text: "created ", strong: "src/import/csv_page.tsx", dim: " (synthetic fixture)" },
+            { tone: "ok", check: true, text: "updated ", strong: ".cape/fluid-context.md" }
+          ]
+        },
+        {
+          key: "hardening",
+          stageLabel: "hardening",
+          color: "var(--term-purple)",
+          artifact: "manifest",
+          cmd: "harden",
+          thinking: "running cafe_gate.py harden…",
+          lines: [
+            { tone: "ok", check: true, text: "lifecycle_stage → ", strong: "hardening", dim: " (.cape/manifest.yaml)" },
+            { tone: "ok", check: true, text: "tracked-secrets check: ", strong: "0 leaks", dim: " · C10_criterion_owner verified" }
+          ]
+        },
+        {
+          key: "cape",
+          stageLabel: "CAPE · audited",
+          color: "var(--term-blue)",
+          artifact: "evaluator",
+          cmd: "evaluate this repo with CAPE",
+          thinking: "auditing C1–C13 triggers & CAPE4AI guardrails…",
+          lines: [
+            { tone: "err", badge: ["blocking", "blocking"], text: "CAPE-T1-06 Fail Fast — silent fallback on missing field ", dim: "(src/api/routes.py:40)" },
+            { tone: "warn", badge: ["high", "high"], text: "CAPE-T2-09 Security by Design — no secret scanning hook ", dim: "(C1=true)" },
+            { tone: "info", badge: ["medium", "medium"], text: "CAPE-T3-03 Continuous Integration — add CI gate ", dim: "(C12=S1)" },
+            { tone: "ask", ask: true }
+          ]
+        },
+        {
+          key: "wired",
+          stageLabel: "wired ✓",
+          color: "var(--term-green)",
+          artifact: "agents",
+          cmd: "y — and wire secret scanning with ca-concretizer",
+          thinking: "applying approved delta & wiring gitleaks…",
+          lines: [
+            { tone: "ok", check: true, text: "wrote ", strong: "AGENTS.md", dim: " (cape:begin..cape:end · CAPE rev 2026.7)" },
+            { tone: "ok", check: true, text: "wrote ", strong: ".cape/manifest.yaml", dim: " (C1–C13 reconciled)" },
+            { tone: "ok", check: true, text: "wired ", strong: "gitleaks", dim: " via ca-concretizer (.pre-commit-config.yaml + CI)" }
+          ]
+        }
+      ];
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let runEpoch = 0;
+      let timerId = null;
+      let paused = reducedMotion.matches;
+      let startedOnce = false;
+      let inViewport = false;
+      let currentScene = SCENES.length - 1;
+
+      function clearTimer() {
+        if (timerId !== null) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      }
+
+      function sleep(ms, epoch) {
+        return new Promise((resolve) => {
+          timerId = setTimeout(() => {
+            timerId = null;
+            resolve(epoch === runEpoch);
+          }, ms);
+        });
+      }
+
+      function updateControls(sceneIdx) {
+        currentScene = sceneIdx;
+        const sc = SCENES[sceneIdx] || SCENES[0];
+        stageEl.dataset.stage = sc.key;
+        stageEl.textContent = sc.stageLabel;
+        if (counterEl) counterEl.textContent = `${sceneIdx + 1}/${SCENES.length}`;
+        if (progressEl) {
+          progressEl.style.transform = `scaleX(${(sceneIdx + 1) / SCENES.length})`;
+          progressEl.style.backgroundColor = sc.color;
+        }
+        stepBtns.forEach((btn, idx) => {
+          btn.dataset.active = String(idx === sceneIdx);
+        });
+        artifactCards.forEach((card) => {
+          card.dataset.synced = String(Boolean(sc.artifact && card.dataset.artifact === sc.artifact));
+        });
+        root.dataset.paused = String(paused);
+        if (paused) {
+          toggleIcon.innerHTML = '<polygon points="2,1 10,6 2,11"/>';
+          toggleLabel.innerHTML = '<span lang-pt>Continuar</span><span lang-en>Play</span>';
+        } else {
+          toggleIcon.innerHTML = '<rect x="2" y="1.5" width="2.8" height="9" rx="0.6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx="0.6"/>';
+          toggleLabel.innerHTML = '<span lang-pt>Pausar</span><span lang-en>Pause</span>';
+        }
+      }
+
+      function buildPromptRow(withCaret) {
+        const row = document.createElement("div");
+        row.className = "term-cmd";
+        const prompt = document.createElement("span");
+        prompt.className = "term-prompt";
+        prompt.innerHTML = '<span class="term-path">~/acme</span><span class="term-git">main</span><span class="term-chev">❯</span>';
+        const typed = document.createElement("span");
+        typed.className = "term-typed";
+        row.append(prompt, typed);
+        if (withCaret) {
+          const caret = document.createElement("span");
+          caret.className = "term-caret";
+          caret.setAttribute("aria-hidden", "true");
+          row.append(caret);
+        }
+        return { row, typed };
+      }
+
+      function buildOutputLine(spec) {
+        const el = document.createElement("div");
+        el.className = "term-out";
+        el.dataset.tone = spec.tone;
+        if (spec.ask) {
+          el.innerHTML = '? Write <span class="term-accent">AGENTS.md</span> and <span class="term-accent">.cape/manifest.yaml</span>? [y/N]';
+          return el;
+        }
+        if (spec.badge) {
+          const b = document.createElement("span");
+          b.className = "term-badge";
+          b.dataset.sev = spec.badge[0];
+          b.textContent = spec.badge[1];
+          el.append(b);
+        }
+        if (spec.check) {
+          const c = document.createElement("span");
+          c.className = "term-ok";
+          c.textContent = "✓ ";
+          el.append(c);
+        }
+        if (spec.text) el.append(document.createTextNode(spec.text));
+        if (spec.strong) {
+          const s = document.createElement("span");
+          s.className = "term-strong";
+          s.textContent = spec.strong;
+          el.append(s);
+        }
+        if (spec.dim) {
+          const d = document.createElement("span");
+          d.className = "term-dim";
+          d.textContent = spec.dim;
+          el.append(d);
+        }
+        return el;
+      }
+
+      function renderStaticScene(scene) {
+        const wrap = document.createElement("div");
+        wrap.className = "term-scene";
+        const { row, typed } = buildPromptRow(false);
+        typed.textContent = scene.cmd;
+        wrap.append(row);
+        scene.lines.forEach((line) => wrap.append(buildOutputLine(line)));
+        return wrap;
+      }
+
+      function scrollToBottom() {
+        body.scrollTop = body.scrollHeight;
+      }
+
+      function renderInstantUpTo(sceneIdx, withIdlePrompt) {
+        clearTimer();
+        runEpoch += 1;
+        body.innerHTML = "";
+        for (let i = 0; i <= sceneIdx; i++) {
+          body.append(renderStaticScene(SCENES[i]));
+        }
+        if (withIdlePrompt) {
+          const idle = document.createElement("div");
+          idle.className = "term-scene";
+          idle.append(buildPromptRow(true).row);
+          body.append(idle);
+        }
+        updateControls(sceneIdx);
+        scrollToBottom();
+      }
+
+      async function playFrom(startIdx, animateFirst) {
+        clearTimer();
+        const epoch = ++runEpoch;
+        paused = false;
+        body.innerHTML = "";
+
+        for (let i = 0; i < startIdx; i++) {
+          body.append(renderStaticScene(SCENES[i]));
+        }
+
+        for (let s = startIdx; s < SCENES.length; s++) {
+          if (epoch !== runEpoch) return;
+          const scene = SCENES[s];
+          updateControls(s);
+
+          const wrap = document.createElement("div");
+          wrap.className = "term-scene";
+          const { row, typed } = buildPromptRow(true);
+          wrap.append(row);
+          body.append(wrap);
+          scrollToBottom();
+
+          if (animateFirst || s > startIdx) {
+            const caret = row.querySelector(".term-caret");
+            for (let c = 0; c < scene.cmd.length; c++) {
+              typed.textContent += scene.cmd[c];
+              scrollToBottom();
+              const ch = scene.cmd[c];
+              const delay = ch === " " ? 34 : 18 + ((c * 13) % 20);
+              if (!(await sleep(delay, epoch))) return;
+            }
+            if (!(await sleep(240, epoch))) return;
+            caret?.remove();
+
+            const think = document.createElement("div");
+            think.className = "term-thinking";
+            think.innerHTML = `<span class="term-spin" aria-hidden="true"></span><span>${scene.thinking}</span>`;
+            wrap.append(think);
+            scrollToBottom();
+            if (!(await sleep(520, epoch))) return;
+            think.remove();
+          } else {
+            typed.textContent = scene.cmd;
+            row.querySelector(".term-caret")?.remove();
+          }
+
+          for (const line of scene.lines) {
+            if (epoch !== runEpoch) return;
+            wrap.append(buildOutputLine(line));
+            scrollToBottom();
+            if (!(await sleep(165, epoch))) return;
+          }
+
+          if (s < SCENES.length - 1) {
+            if (!(await sleep(820, epoch))) return;
+          }
+        }
+
+        if (epoch !== runEpoch) return;
+        const idle = document.createElement("div");
+        idle.className = "term-scene";
+        idle.append(buildPromptRow(true).row);
+        body.append(idle);
+        scrollToBottom();
+
+        if (!(await sleep(5500, epoch))) return;
+        if (!paused && inViewport) playFrom(0, true);
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (paused) {
+          startedOnce = true;
+          const nextIdx = currentScene >= SCENES.length - 1 ? 0 : currentScene;
+          playFrom(nextIdx, true);
+        } else {
+          paused = true;
+          clearTimer();
+          runEpoch += 1;
+          renderInstantUpTo(currentScene, true);
+        }
+      });
+
+      replayBtn.addEventListener("click", () => {
+        startedOnce = true;
+        playFrom(0, true);
+      });
+
+      stepBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.step);
+          startedOnce = true;
+          if (paused) {
+            renderInstantUpTo(idx, false);
+          } else {
+            playFrom(idx, true);
+          }
+        });
+      });
+
+      reducedMotion.addEventListener?.("change", (ev) => {
+        if (ev.matches) {
+          paused = true;
+          renderInstantUpTo(SCENES.length - 1, false);
+        }
+      });
+
+      // Initialize UI state: keep pre-rendered final state for reduced motion / before viewport entry
+      updateControls(SCENES.length - 1);
+      if (!reducedMotion.matches && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          const visible = entries.some((e) => e.isIntersecting);
+          inViewport = visible;
+          if (visible && !startedOnce && !paused) {
+            startedOnce = true;
+            playFrom(0, true);
+          } else if (!visible && !paused && startedOnce) {
+            clearTimer();
+            runEpoch += 1;
+          } else if (visible && !paused && startedOnce && timerId === null) {
+            playFrom(currentScene, true);
+          }
+        }, { threshold: 0.35 });
+        io.observe(root);
+      } else if (!reducedMotion.matches) {
+        startedOnce = true;
+        inViewport = true;
+        playFrom(0, true);
+      }
+    })();
+  </script>
+</body>
+</html>

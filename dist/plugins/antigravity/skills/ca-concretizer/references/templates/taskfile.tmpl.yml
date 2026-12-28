@@ -1,0 +1,11 @@
+# Written by ca-concretizer. If the repository already has a Taskfile.yml, add only the task block under its `tasks:`.
+version: '3'
+
+tasks:
+  # Appended by ca-concretizer for {{principle_code}} ({{category}}).
+  # Tool: {{tool_name}} — see catalog/{{tier_file}}#{{principle_code}}
+  {{task_name}}:
+    desc: "{{category}} — {{tool_name}}"
+    cmds:
+      - |
+        {{tool_cmd}}

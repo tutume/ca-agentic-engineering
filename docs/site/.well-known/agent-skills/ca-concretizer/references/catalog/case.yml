@@ -1,0 +1,112 @@
+# CASE — Context-Aware Surface Engineering (Activated when CAPE C13_ui_surface != "none")
+# https://github.com/tutume/ca-agentic-engineering/blob/main/frameworks/case/CASE.md
+
+- principle: CASE-T1-01
+  category: "Contrast (WCAG 2.2) & OKLCH token invariants (covers CASE-T1-02 & CASE-T2-04)"
+  recommended:
+    name: "case_lint.py (zero-dependency WCAG 2.2 contrast & OKLCH token validator from tutume/ca-agentic-engineering)"
+    license: "Apache-2.0 (ca-agentic-engineering) / MIT (colorjs.io for runtime JS)"
+    url: "https://github.com/tutume/ca-agentic-engineering/tree/main/frameworks/case"
+  avoid:
+    name: "Checking contrast by eye, or only the text-on-page-background pair (CASE-X-02)"
+    reason: "Misses text on cards and overlays, borders and accents; measure every pair with the token gate."
+  note: "When `.cape/manifest.yaml` has `C13_ui_surface: glanceable`, add `--profile glanceable` to the `case_lint.py` commands."
+  stacks:
+    python:
+      tool: "case_lint.py (stdlib Python 3; bundled in skills/ca-concretizer/scripts/case_lint.py)"
+      license: "Apache-2.0"
+      task_name: "tokens:lint"
+      cmd: "f=''; for p in .cape/tokens/case.tokens.json src/tokens/case.tokens.json src/styles/case.tokens.json styles/case.tokens.json tokens/case.tokens.json; do [ -f \"$p\" ] && f=\"$p\" && break; done; { test -n \"$f\" || { echo \"case.tokens.json not found in .cape/tokens, src/tokens, src/styles, styles or tokens\" >&2; exit 1; }; } && python3 scripts/case_lint.py \"$f\""
+      ci_cmd: "f=''; for p in .cape/tokens/case.tokens.json src/tokens/case.tokens.json src/styles/case.tokens.json styles/case.tokens.json tokens/case.tokens.json; do [ -f \"$p\" ] && f=\"$p\" && break; done; { test -n \"$f\" || { echo \"case.tokens.json not found in .cape/tokens, src/tokens, src/styles, styles or tokens\" >&2; exit 1; }; } && python3 scripts/case_lint.py \"$f\""
+      pre_commit:
+        repo: "local"
+        hooks:
+          - id: "case-lint"
+            name: "CASE contrast & OKLCH token gate"
+            entry: "python3 scripts/case_lint.py"
+            language: "system"
+            files: "\\.tokens\\.json$"
+    nodejs:
+      tool: "case_lint.py (token gate) + colorjs.io (runtime OKLCH & WCAG 2.1 contrast)"
+      package: "colorjs.io"
+      license: "MIT"
+      url: "https://colorjs.io"
+      task_name: "tokens:lint"
+      cmd: "f=''; for p in .cape/tokens/case.tokens.json src/tokens/case.tokens.json src/styles/case.tokens.json styles/case.tokens.json tokens/case.tokens.json; do [ -f \"$p\" ] && f=\"$p\" && break; done; { test -n \"$f\" || { echo \"case.tokens.json not found in .cape/tokens, src/tokens, src/styles, styles or tokens\" >&2; exit 1; }; } && python3 scripts/case_lint.py \"$f\""
+      ci_cmd: "f=''; for p in .cape/tokens/case.tokens.json src/tokens/case.tokens.json src/styles/case.tokens.json styles/case.tokens.json tokens/case.tokens.json; do [ -f \"$p\" ] && f=\"$p\" && break; done; { test -n \"$f\" || { echo \"case.tokens.json not found in .cape/tokens, src/tokens, src/styles, styles or tokens\" >&2; exit 1; }; } && python3 scripts/case_lint.py \"$f\""
+  last_verified: "2026-12-21"
+
+- principle: CASE-T1-05
+  category: "W3C DTCG 2025.10 equi-luminant OKLCH token pipeline (tokens -> CSS / Tailwind / native)"
+  recommended:
+    name: "Terrazzo (@terrazzo/cli)"
+    license: "MIT"
+    url: "https://terrazzo.app"
+  alternatives:
+    - name: "style-dictionary (v4+ native DTCG support)"
+      license: "Apache-2.0"
+  stacks:
+    nodejs:
+      tool: "@terrazzo/cli + @terrazzo/plugin-css"
+      package: "@terrazzo/cli, @terrazzo/plugin-css"
+      license: "MIT"
+      task_name: "tokens:build"
+      cmd: "npx tz build"
+      ci_cmd: "npx tz build && git diff --exit-code && python3 scripts/case_lint.py"
+      requires:
+        packages: ["@terrazzo/cli", "@terrazzo/plugin-css"]
+        config: ["terrazzo.config.mjs"]
+      alternatives:
+        - tool: "Style Dictionary (v4+ with W3C DTCG format)"
+          license: "Apache-2.0"
+          task_name: "tokens:build"
+          cmd: "npx style-dictionary build"
+          ci_cmd: "npx style-dictionary build && git diff --exit-code"
+  last_verified: "2026-12-21"
+
+- principle: CASE-X-01
+  category: "CSS surface anti-pattern gate (blocks raw #000000/#FFFFFF polarities, hardcoded hexes & CASE-X-03 dark drop-shadows)"
+  recommended:
+    name: "Stylelint (enforcing semantic var(--case-*) tokens and banning raw hex / pure polarities outside token definitions)"
+    license: "MIT"
+    url: "https://stylelint.io"
+  stacks:
+    nodejs:
+      tool: "stylelint + stylelint-config-standard-scss"
+      package: "stylelint, stylelint-config-standard-scss"
+      license: "MIT"
+      task_name: "css:lint"
+      cmd: "npx stylelint 'src/**/*.{css,scss}'"
+      ci_cmd: "npx stylelint 'src/**/*.{css,scss}'"
+      requires:
+        packages: ["stylelint", "stylelint-config-standard-scss"]
+        config: [".stylelintrc.json"]
+      pre_commit:
+        repo: "local"
+        hooks:
+          - id: "stylelint-case"
+            name: "CASE CSS anti-polarity & token lint"
+            entry: "npx stylelint"
+            language: "system"
+            files: "^src/.*\\.(css|scss)$"
+  note: "Configure `color-no-hex: true` and `declaration-property-value-disallowed-list` on `src/**` so components consume semantic `var(--case-*)` OKLCH tokens rather than raw `#000`/`#fff` or black `box-shadow`."
+  last_verified: "2026-12-21"
+
+- principle: CASE-T3-03
+  category: "Tabular numeric stabilization for analytical grids & live telemetry"
+  recommended:
+    name: "Stylelint rule (`.stylelintrc.tabular.json`) enforcing `font-variant-numeric: tabular-nums` on numeric table cells and metric counters"
+    license: "MIT"
+  stacks:
+    nodejs:
+      tool: "stylelint (dedicated tabular-nums rule config for data tables & KPI counters)"
+      package: "stylelint, stylelint-config-standard-scss"
+      license: "MIT"
+      task_name: "css:lint-tabular"
+      cmd: "npx stylelint --config .stylelintrc.tabular.json 'src/**/*.{css,scss}'"
+      ci_cmd: "npx stylelint --config .stylelintrc.tabular.json 'src/**/*.{css,scss}'"
+      requires:
+        packages: ["stylelint", "stylelint-config-standard-scss"]
+        config: [".stylelintrc.tabular.json"]
+  note: "Separate from `CASE-X-01` color rules: configure `.stylelintrc.tabular.json` (or a dedicated Stylelint plugin/override on numeric table/KPI stylesheets) requiring `font-variant-numeric: tabular-nums` on `.tabular-nums`, `td[data-numeric]`, and KPI counter classes."
+  last_verified: "2026-12-21"

@@ -1,0 +1,39 @@
+# CAPE Tier 3 — Optional (Situational Heuristics and Practices)
+
+- principle: CAPE-T3-03
+  category: "CI"
+  recommended:
+    name: "Gitea Actions or Woodpecker CI (fully self-hostable FOSS)"
+    license: "MIT (Gitea) / Apache-2.0 (Woodpecker)"
+  alternatives:
+    - name: "GitHub Actions"
+      license: "Pragmatic default if already on GitHub — hosted runners aren't OSS, the workflow format is"
+  last_verified: "2026-09-17"
+
+- principle: CAPE-T3-04
+  category: "ADRs & SHAPE Type-1 irreversible decision records"
+  recommended:
+    name: "Atomic Markdown ADRs in `docs/decisions/ADR-NNN.md` or `decisions/ADR-NNN.md` (SHAPE Dual-Plane convention) or adr-tools"
+    license: "Free (Markdown ADRs) / GPL-3.0-or-later (adr-tools)"
+  alternatives:
+    - name: "log4brains"
+      license: "Apache-2.0"
+  note: >
+    Trigger rules follow `CAPE-T3-04` (`frameworks/cape/CAPE.md`). When SHAPE (`frameworks/shape`)
+    is active, breaking commits (`!`) must include trailer `decision: ADR-NNN` and CI/hooks should
+    verify that `docs/decisions/ADR-NNN*.md` or `decisions/ADR-NNN*.md` exists in the repo.
+  last_verified: "2026-12-21"
+
+- principle: CAPE-T3-06
+  category: "Machine-readable repository map (scale-tiered via C12)"
+  recommended:
+    name: "Scale-tiered (`C12`): none needed at S0 (<30 files); Aider repo-map / repomix at S1 (30-300 files or parallel agents); graphify semantic dependency graph at S2 (>300 files or multi-service)"
+    license: "MIT / Apache-2.0"
+  alternatives:
+    - name: "graphify (persistent AST + knowledge/community graph for S2 codebases)"
+      license: "Apache-2.0"
+    - name: "Aider repo-map (tree-sitter symbol index for S1 codebases)"
+      license: "Apache-2.0"
+    - name: "repomix (focused sub-tree packing for S1)"
+      license: "MIT"
+  last_verified: "2026-12-21"

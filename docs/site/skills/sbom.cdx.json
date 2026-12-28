@@ -1,0 +1,663 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "framework",
+      "name": "ca-agentic-engineering",
+      "version": "2026.7.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "purl": "pkg:github/tutume/ca-agentic-engineering@v2026.7.8"
+    },
+    "properties": [
+      {
+        "name": "caae:runtime-dependencies",
+        "value": "python3-stdlib, bash, git (skills and plugins use zero third-party pip/npm packages)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "name": "ca-bootstrap",
+      "version": "2026.7.8",
+      "description": "Entry-point orchestrator to activate, update, and evolve CAAE — Context-Aware Agentic Engineering (CAFE, SHAPE, CAPE, Concretizations, CASE) in any new or existing project. Trigger when the user wants to bootstrap, adopt, initialize, update/sync CAAE skills or plugins, or advance a project along the Fluid (Safe Evolving Vibe Coding / Citizen Dev) or Agentic Engineering (M0-M3) transformation ladder.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e034c2fca9d03fc57da647fc0d41bf739ad985609f63673e7655fa761c0a2228"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:hash-input",
+          "value": "sorted '<sha256>  <path>' lines of the skill files"
+        },
+        {
+          "name": "caae:component-kind",
+          "value": "agent-skill"
+        },
+        {
+          "name": "caae:file-count",
+          "value": "7"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "cape-evaluator",
+      "version": "2026.7.8",
+      "description": "Validates and redirects software projects based on CAPE (tiered principles) and CAPE4AI (guardrails for AI agents). Use when the user asks to \"evaluate/validate a project with CAPE\", \"review architecture\", \"audit the repository\", \"start a project with CAPE\", \"generate or update AGENTS.md / agent rules\", \"review AI guardrails\", check whether the agent instructions still match the project (drift), \"cape review\", \"cape init\", or mentions CAPE/CAPE4AI. Covers new projects (greenfield), existing ones (brownfield), and context/drift re-evaluation; asks questions when context is missing and proposes prioritized corrections.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7544a04ccf5d07d8a0cf1a6738e43a940365767e991b279ae5150b4e6c1b862b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:hash-input",
+          "value": "sorted '<sha256>  <path>' lines of the skill files"
+        },
+        {
+          "name": "caae:component-kind",
+          "value": "agent-skill"
+        },
+        {
+          "name": "caae:file-count",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "ca-concretizer",
+      "version": "2026.7.8",
+      "description": "Wires a CAAE requirement into a repository as a CI step, Taskfile task, pre-commit hook or AI-agent rule, whether it is a CAPE or CASE principle, a SHAPE commit or story check, or a CAFE lifecycle gate. Takes a cape-evaluator finding or a plain ask, picks the tool from this bundle's catalog/ and the delivery shape from the user's stated preference. Use when the user says something like \"set up CAPE-T2-09 secret scanning\" or \"wire CASE-T1-05 token build\" and wants it in the repo, not just named.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b2a008a7af30e427e52f965f3273bbaca358da5dd9abee3ca19af8286ffd828b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:hash-input",
+          "value": "sorted '<sha256>  <path>' lines of the skill files"
+        },
+        {
+          "name": "caae:component-kind",
+          "value": "agent-skill"
+        },
+        {
+          "name": "caae:file-count",
+          "value": "20"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "cafe-orchestrator",
+      "version": "2026.7.8",
+      "description": "Runbook for moving a project between CAFE lifecycle stages (fluid, hardening, production) on explicit command, syncing `.cape/manifest.yaml`, checking citizen graduation thresholds, and running target gates.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a98c69fd2276bfe5d31901e87005c6b96ff460e99a8f4179d82ad11f36cc66db"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:hash-input",
+          "value": "sorted '<sha256>  <path>' lines of the skill files"
+        },
+        {
+          "name": "caae:component-kind",
+          "value": "agent-skill"
+        },
+        {
+          "name": "caae:file-count",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "shape-ops",
+      "version": "2026.7.8",
+      "description": "Process, Atomic Intent Specs, Dual-Plane Projections, and ISO/IEC 14764 Git Commit Provenance (`feat|fix|adapt|refactor` + `Author-mode: autonomous`) from SHAPE. Trigger when setting up project planning/commit standards, turning INBOX ideas into atomic `stories/STORY-NNN.md` Intent Specs, rendering human ROADMAP/STORIES projections, or formatting/validating SHAPE commits and Type-1 ADRs.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "16289ab8e94e7d0f1d4ee4a0cf9ea3a5a9e77c8b87cf3cd048bc7d17d7bfc84d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:hash-input",
+          "value": "sorted '<sha256>  <path>' lines of the skill files"
+        },
+        {
+          "name": "caae:component-kind",
+          "value": "agent-skill"
+        },
+        {
+          "name": "caae:file-count",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "case-surface",
+      "version": "2026.7.8",
+      "description": "Perceptual visual ergonomics, W3C DTCG 2025.10 OKLCH design tokens, and deterministic WCAG 2.2 contrast verification (`case_lint.py`) from CASE (Context-Aware Surface Engineering). Trigger whenever CAPE `C13_ui_surface` is `analytical` or `glanceable`, when building UI prototypes in CAFE, when designing Human-on-the-Loop dashboards/cockpits, or when auditing CSS/design tokens for contrast and polarity strain.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cb24b1756171e3c67b68aa367f47a527058044753020726aec0869ff92f7745f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:hash-input",
+          "value": "sorted '<sha256>  <path>' lines of the skill files"
+        },
+        {
+          "name": "caae:component-kind",
+          "value": "agent-skill"
+        },
+        {
+          "name": "caae:file-count",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "caae-skills.tar.gz",
+      "version": "2026.7.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8109287f0337963f9e0e8fd54d576779086068aa43ee478439a2df5b82a12398"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "skills-tarball"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "caae-plugin-antigravity.tar.gz",
+      "version": "2026.7.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "87fd1d1b3637c5ec6e8c62e83ca853f650ad6fba0e3b3e5dce4b46a8d86eee27"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "plugin-tarball-antigravity"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "caae-plugin-claude-code.tar.gz",
+      "version": "2026.7.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ff78ab50470a7b7eda61396f8c8bef2145afbdec13883ece014cde55f3391346"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "plugin-tarball-claude-code"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify-copy-code",
+      "version": "2.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "b7877d6f8ff4744064a09e5eefb5c43c1aea27bf748db15016611a4db06a2254c3786a2c33501b66f0b5350c2a4e0fb9"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify-copy-code@2.1.1/dist/docsify-copy-code.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify-drawio",
+      "version": "1.0.7",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "078f7cfdf67ce3db42e31fa754c334cfa21c21ab03485a6426742a9caec9e599b90c5e7c97ba9b582e10faed95286aaf"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify-drawio@1.0.7/drawio.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify-drawio",
+      "version": "1.0.7",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "f57822bb8dd2bd175f3ad75acf124622f4aa6ef934879b74e23a79761942f73a173e9b8ac67a4995bb66e6b083927cdd"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify-drawio@1.0.7/viewer.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify-mermaid",
+      "version": "2.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "5365b2d966b782b734b282d7964cb78995af0fa379a77a3e51d8bc4693d695bb1ca5411f8bb46e407ccc992b2d907a2e"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify-mermaid@2.0.1/dist/docsify-mermaid.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify-sidebar-collapse",
+      "version": "1.3.5",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "94c1cecaea9fdc1fd3fc181f63150aa6b3746dd45ff0a8554c4d75c3be93bedcdef3a5c75520d8cf1a8d1831a0222f48"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify-sidebar-collapse@1.3.5/dist/docsify-sidebar-collapse.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify-sidebar-collapse",
+      "version": "1.3.5",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "64626eab14a9f8faad63f657cc2efe4f60fd140e8c66234466c8078336eb0b591176acb03683c26bd381bfc172e71757"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify-sidebar-collapse@1.3.5/dist/sidebar.min.css"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify",
+      "version": "4.13.1",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "29a1e1827c7f3932e8278277dd2489b05e31d6993823bab7b3964e7c80c725897a206ececa7daf343b0789625ee3a7c3"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/docsify.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify",
+      "version": "4.13.1",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "e6a356df76af83e150108a073559a93e7210e43e2a127b414beb067a6bb3244a7eae6eea2dd83424f49d2c034107669e"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/emoji.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify",
+      "version": "4.13.1",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "2ed8493c1278446728efc90163e1262b3e6b988499e6faed02edfe97600b4369ab64739ee96c9fea49f22a3782e1c2fa"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/search.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "docsify",
+      "version": "4.13.1",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "8c22bcd8cd84c5f92a00efcc60128c8cfd6a0b802f678fc3b9fda05563b2dd13e7dbabb3f8a5b923ef52dfdcdad45aaf"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/themes/vue.css"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "mermaid",
+      "version": "10.9.8",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "37742a47feeafb19b70465fe0816cd23c01499146a72c0f34e8cbed33d4d2c32344264ca5bccefc0bbeaba526093774f"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "prismjs",
+      "version": "1.30.0",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "461ae614531bd190872268c532947f504dd512d2154c2b4daed290a970b3a9764d25a95ad3637751b5618beab3c37098"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-json.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "prismjs",
+      "version": "1.30.0",
+      "hashes": [
+        {
+          "alg": "SHA-384",
+          "content": "00a022c9c8212b48c30a30fe69abcc1f30e42f3451ed8cdcc21dfec4bff6f7972fc9531ef9cc507f2402f31c4619c23c"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-yaml.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "name": "fonts.googleapis.com",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caae:component-kind",
+          "value": "site-runtime-asset"
+        }
+      ]
+    }
+  ]
+}

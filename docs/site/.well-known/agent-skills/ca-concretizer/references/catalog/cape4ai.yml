@@ -1,0 +1,137 @@
+# CAPE4AI — Mandatory Guardrails
+
+- principle: CAPE-G-01
+  category: "Acceptance criterion ownership + test quality (anti reward-hacking)"
+  recommended:
+    name: "CODEOWNERS (native to the forge: GitHub, GitLab, Gitea) + mutation testing (Stryker/gremlins/cargo-mutants/mutmut)"
+    license: "Free (native Git) / Apache-2.0 / MIT / BSD-3-Clause (mutation tools vary)"
+  stacks:
+    nodejs:
+      tool: "CODEOWNERS + Stryker (@stryker-mutator/core)"
+      package: "@stryker-mutator/core, @stryker-mutator/vitest-runner"
+      license: "Apache-2.0"
+      task_name: "test:mutation"
+      cmd: "npx stryker run"
+      ci_cmd: "npx stryker run --reporters clear-text,json"
+      requires:
+        packages: ["@stryker-mutator/core", "@stryker-mutator/vitest-runner"]
+        config: ["stryker.config.json"]
+    golang:
+      tool: "CODEOWNERS + gremlins"
+      license: "Apache-2.0"
+      url: "https://github.com/go-gremlins/gremlins"
+      task_name: "test:mutation"
+      cmd: "gremlins unleash --diff origin/main"
+      ci_cmd: "gremlins unleash --diff origin/main --threshold-efficacy 60 --threshold-mutant-coverage 60"
+    rust:
+      tool: "CODEOWNERS + cargo-mutants"
+      license: "MIT"
+      url: "https://github.com/sourcefrog/cargo-mutants"
+      task_name: "test:mutation"
+      cmd: "cargo mutants"
+      ci_cmd: "cargo mutants --baseline=run"
+    python:
+      tool: "CODEOWNERS + mutmut"
+      license: "BSD-3-Clause"
+      task_name: "test:mutation"
+      cmd: "mutmut run"
+      ci_cmd: "mutmut run --exit-code"
+  note: >
+    A mutation gate only gates when surviving mutants fail the run. For Stryker this lives in the config file
+    alone, so set `thresholds.break` in stryker.config (the default `null` never fails). The gremlins numbers
+    are a starting point to raise or lower against the project's baseline.
+  last_verified: "2026-12-21"
+
+- principle: CAPE-G-05
+  category: "Explicit authorization gate (local)"
+  recommended:
+    name: "go-task confirmation prompts on every destructive or deploy task"
+    license: "MIT"
+    url: "https://taskfile.dev"
+  note: >
+    Add `prompt:` to each task that deletes data, changes an environment or deploys: go-task asks before
+    running it and fails when there is no terminal. `--yes` answers the prompt, so neither CI jobs nor agents
+    may pass it. This covers only what runs through the Taskfile; the permission prompts of the agent's own
+    tool and the deployment approvals of the forge cover the rest. Git hooks never see these commands.
+  last_verified: "2026-12-24"
+
+- principle: CAPE-G-06
+  category: "Action auditability / semantic commit provenance & agent tracing"
+  recommended:
+    name: "SHAPE Commit Grammar (`feat|fix|adapt|refactor` + provenance trailers, validated via SHAPE `commit-msg` hook, commitlint, or cocogitto) + Langfuse (MIT core; its `ee/` folders have their own license)"
+    license: "MIT / Apache-2.0"
+  note: >
+    When SHAPE (`frameworks/shape`) is active in the ecosystem, configure the commit linter's `type-enum`
+    to SHAPE's 4 orthogonal ISO/IEC 14764 motivation types (`feat`, `fix`, `adapt`, `refactor`) and
+    require the `Author-mode: human|ai|pair|review|autonomous|unknown` trailer (the other trailers follow SHAPE's own rules);
+    otherwise fall back to standard Conventional Commits. Both share the exact `type(scope)[!]: subject`
+    header syntax.
+  stacks:
+    nodejs:
+      tool: "@commitlint/cli (with SHAPE type-enum `[feat, fix, adapt, refactor]` or `@commitlint/config-conventional`)"
+      package: "@commitlint/cli, @commitlint/config-conventional"
+      license: "MIT"
+      task_name: "commit:lint"
+      cmd: "npx commitlint --from=HEAD~1 --to=HEAD"
+      ci_cmd: "npx commitlint --from=${{ github.event.pull_request.base.sha || github.event.before }} --to=${{ github.event.pull_request.head.sha || github.sha }}"
+      pre_commit:
+        repo: "https://github.com/compilerla/conventional-pre-commit"
+        rev: "v4.5.0"
+        hooks:
+          - id: "conventional-pre-commit"
+            args: ["feat", "fix", "adapt", "refactor"]
+            stages: ["commit-msg"]
+    golang:
+      tool: "SHAPE `commit-msg` hook (or `commitsar` in CI for standard Conventional Commits only — `commitsar` rejects SHAPE's `adapt` type)"
+      license: "Apache-2.0 (SHAPE hook) / MIT (commitsar)"
+      task_name: "commit:lint"
+      cmd: "bash hooks/commit-msg .git/COMMIT_EDITMSG"
+      # Every commit of the change, not the checked-out one: on a pull request that is a merge commit the forge wrote.
+      # And the title, which a squash merge writes as the header on the main branch.
+      ci_cmd: |
+        if [ -f "${GITHUB_EVENT_PATH:-}" ]; then
+          title=$(jq -r '.pull_request.title // empty' "$GITHUB_EVENT_PATH") || exit 1
+          if [ -n "$title" ]; then
+            footers=""
+            case "$title" in *")!:"*) footers="BREAKING CHANGE: see the pull request\ndecision: ADR-0\n" ;; esac
+            printf '%s\n\nAuthor-mode: unknown\n%b' "$title" "$footers" > /tmp/commit_msg && bash hooks/commit-msg /tmp/commit_msg || exit 1
+          fi
+        fi
+        base='${{ github.event.pull_request.base.sha || github.event.before }}'
+        head='${{ github.event.pull_request.head.sha || github.sha }}'
+        case "$base" in *[!0]*) range="$base..$head" ;; *) range="$head -1" ;; esac
+        commits=$(git rev-list --no-merges $range) || exit 1
+        for c in $commits; do
+          git log -1 --format=%B "$c" > /tmp/commit_msg && bash hooks/commit-msg /tmp/commit_msg || exit 1
+        done
+      pre_commit:
+        repo: "local"
+        hooks:
+          - id: "shape-commit-msg"
+            name: "SHAPE commit-msg check"
+            entry: "bash hooks/commit-msg"
+            language: "system"
+            stages: ["commit-msg"]
+    rust:
+      tool: "cocogitto + git-cliff"
+      note: 'SHAPE adds the type adapt: declare it in cog.toml under [commit_types] as adapt = { changelog_title = "Adaptive Changes" }, or use the SHAPE commit-msg hook instead.'
+      license: "MIT (cocogitto) / Apache-2.0 OR MIT (git-cliff)"
+      task_name: "commit:lint"
+      cmd: "cog check"
+      ci_cmd: "cog check"
+      pre_commit:
+        repo: "local"
+        hooks:
+          - id: "cocogitto-check-commit"
+            name: "Cocogitto commit-msg check"
+            entry: "cog verify --file"
+            language: "system"
+            stages: ["commit-msg"]
+  last_verified: "2026-12-24"
+
+- principle: CAPE-G-08
+  category: "BOM diffing in CI"
+  recommended:
+    name: "Syft or cdxgen, diffed against the previous SBOM as a CI step"
+    license: "Apache-2.0 (both)"
+  last_verified: "2026-09-18"

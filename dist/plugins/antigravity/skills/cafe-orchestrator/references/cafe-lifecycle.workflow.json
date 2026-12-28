@@ -1,0 +1,96 @@
+{
+  "id": "cafe-lifecycle",
+  "name": "CAFE Lifecycle: Fluid → Hardening → Production (CAPE-Aligned)",
+  "description": "State machine for Context-Aware Fluid Engineering (Safe Evolving Vibe Coding). Syncs `lifecycle_stage` in `.cape/manifest.yaml`; transitions require explicit commands and apply CAPE rigor proportionally to context.",
+  "version": "2026.7.8",
+  "trigger": {
+    "type": "manual",
+    "event": "zone-transition"
+  },
+  "initial_stage": "fluid-zone",
+  "stages": [
+    {
+      "name": "fluid-zone",
+      "description": "Zero-friction ideation in isolated sandbox (`lifecycle_stage: fluid`). Minimal rigor (CAPE PoC minimum: readability + fail-fast + secret block). Shadow Architect observes read-only.",
+      "required_skills": [
+        "cafe-orchestrator"
+      ],
+      "run": "python3 <skill-dir>/scripts/cafe_gate.py fluid-check --init-manifest --root <project>",
+      "gate": {
+        "type": "exit_code_zero",
+        "on_failure": "SELF_HEAL"
+      },
+      "next": {
+        "command": "harden",
+        "stage": "hardening-zone",
+        "requires_explicit_user_command": true
+      },
+      "graduation": {
+        "command": "graduate",
+        "stage": "hardening-zone",
+        "run": "python3 <skill-dir>/scripts/cafe_gate.py fluid-check --init-manifest --root <project>",
+        "description": "Citizen-to-Engineering CAPE handoff: runs fluid-check, generates Graduation Dossier, and promotes agentic_maturity to M1+ in hardening-zone.",
+        "requires_explicit_user_command": true
+      },
+      "optional_subagents": [
+        "shadow-architect"
+      ]
+    },
+    {
+      "name": "hardening-zone",
+      "description": "Guided hardening after hypothesis validation (`lifecycle_stage: hardening`): contracts, independent acceptance tests (`CAPE-G-01`), module decoupling, dependency pruning. CAPE Tier 1 in full + evaluation of C1–C13.",
+      "required_skills": [
+        "cafe-orchestrator"
+      ],
+      "optional_skills": [
+        "cape-evaluator",
+        "ca-concretizer"
+      ],
+      "run": "python3 <skill-dir>/scripts/cafe_gate.py harden --root <project> --cmd \"<test command>\"",
+      "gate": {
+        "type": "exit_code_zero",
+        "on_failure": "REVISE"
+      },
+      "next": {
+        "command": "promote",
+        "stage": "production-gate",
+        "requires_explicit_user_command": true
+      },
+      "rollback": {
+        "command": "relax",
+        "stage": "fluid-zone"
+      },
+      "graduation": {
+        "command": "graduate",
+        "stage": "hardening-zone",
+        "run": "python3 <skill-dir>/scripts/cafe_gate.py fluid-check --init-manifest --root <project>",
+        "description": "Blocks direct promote when a citizen crosses a Citizen Risk Signal (cafe zones rules); emits the Graduation Dossier for Engineering/CAPE handoff.",
+        "requires_explicit_user_command": true
+      }
+    },
+    {
+      "name": "production-gate",
+      "description": "Context-proportioned compliance (`lifecycle_stage: production`): CAPE Tier 1 in full + ONLY the CAPE Tier 2 items activated by C1–C13 in `.cape/manifest.yaml`. The script gate checks the manifest (C1-C11 answered, no citizen with C1, C2 or C11), secret file names, AGENTS.md and C10; it requires --cmd, where the Tier checks go.",
+      "required_skills": [
+        "cafe-orchestrator"
+      ],
+      "optional_skills": [
+        "cape-evaluator"
+      ],
+      "run": "python3 <skill-dir>/scripts/cafe_gate.py gate --root <project> --cmd \"<release checks>\"",
+      "gate": {
+        "type": "exit_code_zero",
+        "on_failure": "ABORT"
+      },
+      "rollback": {
+        "command": "demote",
+        "stage": "hardening-zone"
+      }
+    }
+  ],
+  "on_failure_actions": {
+    "SELF_HEAL": "Fix syntax/import/build errors introduced in the current turn, re-run the gate; surface to the user after 2 failed attempts.",
+    "REVISE": "Report findings by severity and propose minimal fixes; stay in the current zone.",
+    "ABORT": "Block promotion (or emit Graduation Dossier for citizen handoff) and report evidence."
+  }
+}

@@ -1,0 +1,246 @@
+# CAPE Tier 1 — Mandatory (Universal)
+# https://github.com/tutume/ca-agentic-engineering/blob/main/frameworks/cape/CAPE.md
+
+- principle: CAPE-T1-02
+  category: "Linter / formatter"
+  recommended:
+    name: "Stack-specific: Biome / ESLint (Node), golangci-lint (Go), rustfmt + clippy (Rust), Ruff (Python)"
+    license: "MIT / Apache-2.0 / GPL-3.0"
+  stacks:
+    nodejs:
+      tool: "Biome"
+      package: "@biomejs/biome"
+      license: "MIT"
+      task_name: "lint"
+      cmd: "npx @biomejs/biome check --write src"
+      ci_cmd: "npx @biomejs/biome ci src"
+      pre_commit:
+        repo: "https://github.com/biomejs/pre-commit"
+        rev: "v2.6.12"
+        hooks:
+          - id: "biome-check"
+      alternatives:
+        - tool: "ESLint + Prettier"
+          license: "MIT"
+          task_name: "lint"
+          cmd: "npx eslint --fix src && npx prettier --write src"
+          ci_cmd: "npx eslint src && npx prettier --check src"
+    golang:
+      tool: "golangci-lint"
+      license: "GPL-3.0-or-later"
+      url: "https://golangci-lint.run"
+      task_name: "lint"
+      cmd: "golangci-lint run ./..."
+      ci_cmd: "golangci-lint run ./..."
+      pre_commit:
+        repo: "https://github.com/golangci/golangci-lint"
+        rev: "v2.16.0"
+        hooks:
+          - id: "golangci-lint"
+    rust:
+      tool: "rustfmt + clippy"
+      license: "MIT OR Apache-2.0"
+      task_name: "lint"
+      cmd: "cargo fmt --all -- --check && cargo clippy --all-targets --all-features -- -D warnings"
+      ci_cmd: "cargo fmt --all -- --check && cargo clippy --all-targets --all-features -- -D warnings"
+      pre_commit:
+        repo: "https://github.com/doublify/pre-commit-rust"
+        rev: "v1.0"
+        hooks:
+          - id: "fmt"
+            args: ["--all", "--", "--check"]
+          - id: "clippy"
+            args: ["--all-targets", "--all-features", "--", "-D", "warnings"]
+    python:
+      tool: "Ruff"
+      license: "MIT"
+      task_name: "lint"
+      cmd: "ruff check --fix . && ruff format ."
+      ci_cmd: "ruff check . && ruff format --check ."
+      pre_commit:
+        repo: "https://github.com/astral-sh/ruff-pre-commit"
+        rev: "v0.17.8"
+        hooks:
+          - id: "ruff-check"
+          - id: "ruff-format"
+  note: "No single cross-language tool — pick the ecosystem standard."
+  last_verified: "2026-12-24"
+
+- principle: CAPE-T1-03
+  category: "Single source of truth — derived-artifact regeneration & GitOps"
+  recommended:
+    name: "Deterministic build + `git diff --exit-code` (codegen, transpiled agent bundles & SHAPE Dual-Plane projections); Argo CD / Flux CD for infrastructure GitOps"
+    license: "Free (native Git) / Apache-2.0 (Argo CD, Flux CD)"
+    url: "https://argo-cd.readthedocs.io"
+  alternatives:
+    - name: "Flux CD (infrastructure GitOps)"
+      license: "Apache-2.0"
+    - name: "sha256sum / shasum manifest check for distributed agent bundles"
+      license: "Free (POSIX coreutils)"
+  stacks:
+    python:
+      tool: "Deterministic regeneration diff (including SHAPE `render_projections.py` when `docs/stories/` or `stories/` exists)"
+      license: "Free (native Git + Python 3)"
+      task_name: "verify:derived"
+      cmd: "if [ -d docs/stories ] || [ -d stories ]; then python3 scripts/render_projections.py --root .; fi && git diff --exit-code && test -z \"$(git status --porcelain -- '*STORIES.projected.md' '*ROADMAP.projected.md')\""
+      ci_cmd: "if [ -d docs/stories ] || [ -d stories ]; then python3 scripts/render_projections.py --root .; fi && git diff --exit-code && test -z \"$(git status --porcelain -- '*STORIES.projected.md' '*ROADMAP.projected.md')\""
+    nodejs:
+      tool: "Codegen / token / projection regeneration + `git diff --exit-code`"
+      license: "Free (native Git)"
+      task_name: "verify:derived"
+      cmd: "npm run build && git diff --exit-code"
+      ci_cmd: "npm run build && git diff --exit-code"
+    golang:
+      tool: "`go generate` + `git diff --exit-code`"
+      license: "Free (native Go + Git)"
+      task_name: "verify:derived"
+      cmd: "go generate ./... && git diff --exit-code"
+      ci_cmd: "go generate ./... && git diff --exit-code"
+    rust:
+      tool: "Workspace build/codegen + `git diff --exit-code`"
+      license: "Free (native Cargo + Git)"
+      task_name: "verify:derived"
+      cmd: "cargo check --locked && git diff --exit-code"
+      ci_cmd: "cargo check --locked && git diff --exit-code"
+  note: "Derived artifacts (generated code, transpiled agent rules/skills, and SHAPE's `STORIES.projected.md` / `ROADMAP.projected.md`) must never be hand-edited; CI fails if regeneration produces tracked diffs or untracked projection files."
+  last_verified: "2026-12-21"
+
+- principle: CAPE-T1-04
+  category: "Architecture fitness function (coupling/cohesion gate in CI)"
+  recommended:
+    name: "Stack-specific: dependency-cruiser (Node), go-arch-lint (Go), cargo-deny + cargo-modules (Rust), import-linter (Python), ArchUnit (Java/.NET)"
+    license: "MIT / Apache-2.0 / MPL-2.0 / BSD-2-Clause"
+  stacks:
+    nodejs:
+      tool: "dependency-cruiser"
+      package: "dependency-cruiser"
+      license: "MIT"
+      task_name: "arch:check"
+      cmd: "npx depcruise --config .dependency-cruiser.cjs src"
+      ci_cmd: "npx depcruise --config .dependency-cruiser.cjs --output-type err-long src"
+      requires:
+        config: [".dependency-cruiser.cjs"]
+      pre_commit:
+        repo: "local"
+        hooks:
+          - id: "dependency-cruiser"
+            name: "Architecture boundary check"
+            entry: "npx depcruise --config .dependency-cruiser.cjs"
+            language: "system"
+            files: "^src/"
+    golang:
+      tool: "go-arch-lint"
+      license: "MIT"
+      url: "https://github.com/fe3dback/go-arch-lint"
+      task_name: "arch:check"
+      cmd: "go-arch-lint check"
+      ci_cmd: "go-arch-lint check"
+      requires:
+        config: [".go-arch-lint.yml"]
+      alternatives:
+        - tool: "Arch-Go"
+          license: "MIT"
+    rust:
+      tool: "cargo-deny + cargo-modules"
+      license: "MIT OR Apache-2.0 (cargo-deny) / MPL-2.0 (cargo-modules)"
+      task_name: "arch:check"
+      cmd: "cargo deny check bans"
+      ci_cmd: "cargo deny check bans"
+      requires:
+        config: ["deny.toml"]
+      pre_commit:
+        repo: "https://github.com/EmbarkStudios/cargo-deny"
+        rev: "0.22.3"
+        hooks:
+          - id: "cargo-deny"
+            args: ["check", "bans"]
+      alternatives:
+        - tool: "cargo-modules"
+          license: "MPL-2.0"
+    python:
+      tool: "import-linter"
+      license: "BSD-2-Clause"
+      task_name: "arch:check"
+      cmd: "lint-imports"
+      ci_cmd: "lint-imports"
+      requires:
+        packages: ["import-linter"]
+        config: [".importlinter"]
+  last_verified: "2026-12-24"
+
+- principle: CAPE-T1-06
+  category: "Schema/input validation (Fail Fast at boundaries)"
+  recommended:
+    name: "Stack-specific: Zod (Node/TS), go-playground/validator + protovalidate-go (Go), garde + nutype + serde (Rust), Pydantic (Python)"
+    license: "MIT / Apache-2.0"
+  stacks:
+    nodejs:
+      tool: "Zod"
+      package: "zod"
+      license: "MIT"
+      task_name: "test:validation"
+      cmd: "npx vitest run test/contracts"
+      ci_cmd: "npx vitest run test/contracts"
+      requires:
+        packages: ["vitest"]
+        config: ["test/contracts/"]
+      alternatives:
+        - tool: "Valibot"
+          license: "MIT"
+        - tool: "Ajv"
+          license: "MIT"
+    golang:
+      tool: "go-playground/validator + protovalidate-go"
+      license: "MIT (validator) / Apache-2.0 (protovalidate-go)"
+      task_name: "test:validation"
+      cmd: "go test -list TestValidation ./... | grep -q '^TestValidation' && go test -v -run TestValidation ./..."
+      ci_cmd: "go test -list TestValidation ./... | grep -q '^TestValidation' && go test -v -run TestValidation ./..."
+    rust:
+      tool: "garde + nutype + serde"
+      license: "MIT OR Apache-2.0 (garde, serde) / MIT (nutype)"
+      task_name: "test:validation"
+      cmd: "cargo test validation_ -- --list | grep -q ':.test$' && cargo test validation_"
+      ci_cmd: "cargo test validation_ -- --list | grep -q ':.test$' && cargo test validation_"
+    python:
+      tool: "Pydantic"
+      license: "MIT"
+      task_name: "test:validation"
+      cmd: "pytest -k validation"
+      ci_cmd: "pytest -k validation"
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T1-07
+  category: "Test runner + property-based testing"
+  recommended:
+    name: "Stack-specific: Vitest + fast-check (Node/TS), go test + rapid (Go), cargo-nextest + proptest (Rust), pytest + Hypothesis (Python)"
+    license: "MIT / Apache-2.0 / MPL-2.0"
+  stacks:
+    nodejs:
+      tool: "Vitest + fast-check"
+      license: "MIT"
+      task_name: "test"
+      cmd: "npx vitest run"
+      ci_cmd: "npx vitest run --coverage"
+      requires:
+        packages: ["vitest", "@vitest/coverage-v8"]
+    golang:
+      tool: "go test + rapid"
+      license: "BSD-3-Clause (go test) / MPL-2.0 (rapid)"
+      task_name: "test"
+      cmd: "go test -race -covermode=atomic -coverprofile=coverage.out ./..."
+      ci_cmd: "go test -v -race -covermode=atomic -coverprofile=coverage.out ./..."
+    rust:
+      tool: "cargo-nextest + proptest"
+      license: "Apache-2.0 OR MIT (cargo-nextest) / MIT OR Apache-2.0 (proptest)"
+      task_name: "test"
+      cmd: "cargo nextest run --all-features"
+      ci_cmd: "cargo nextest run --all-features"
+    python:
+      tool: "pytest + Hypothesis"
+      license: "MIT (pytest) / MPL-2.0 (Hypothesis)"
+      task_name: "test"
+      cmd: "pytest"
+      ci_cmd: "pytest --cov"
+      requires:
+        packages: ["pytest", "pytest-cov"]
+  last_verified: "2026-12-24"

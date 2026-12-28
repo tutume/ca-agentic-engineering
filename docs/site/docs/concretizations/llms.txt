@@ -1,0 +1,15 @@
+# CA Concretizations
+
+> A curated, opinionated FOSS tooling catalog for CAPE and CASE principles (one recommended OSI-licensed tool per principle, with `.cape/providers.yaml` commercial overlays), plus the `ca-concretizer` skill that wires those tools, SHAPE checks and CAFE gates into a target repository.
+
+## Docs (PT-BR)
+
+- [Início](./pt-br/README.md): visão geral do catálogo, quickstart, overlays `.cape/providers.yaml` e a skill `ca-concretizer`
+- [Protocolo do concretizer](./pt-br/concretizer.md): como uma finding do `cape-evaluator` (ou pedido direto) vira um artefato instalado (CI, Taskfile, pre-commit ou regra de agente)
+- [Changelog](./pt-br/changelog.md): histórico datado de mudanças no catálogo e na capability
+
+## Docs (EN)
+
+- [Home](./README.md): catalog overview, quickstart, `.cape/providers.yaml` overlays, and the `ca-concretizer` skill
+- [Concretizer protocol](./concretizer.md): how a `cape-evaluator` finding (or direct request) becomes an installed artifact (CI, Taskfile, pre-commit, or an agent rule)
+- [Changelog](./changelog.md): dated history of catalog and capability changes

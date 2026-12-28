@@ -1,0 +1,97 @@
+#!/bin/bash
+# hooks/prepare-commit-msg
+# Injects the trailer template into the commit message.
+# Install: cp git-standards/hooks/prepare-commit-msg .git/hooks/prepare-commit-msg && chmod +x .git/hooks/prepare-commit-msg
+
+COMMIT_MSG_FILE="$1"
+COMMIT_SOURCE="$2"   # "message", "template", "merge", "squash", "commit" or empty
+
+# stay out of merges, amends with -C, squashes and non-interactive messages (-m / --fixup / revert --no-edit)
+case "$COMMIT_SOURCE" in
+  merge|squash|commit|message) exit 0 ;;
+esac
+
+FIRST_LINE=$(awk '!/^#/ && NF {print; exit}' "$COMMIT_MSG_FILE" 2>/dev/null || true)
+case "$FIRST_LINE" in
+  "fixup! "* | "squash! "* | "amend! "* | "Revert "* | "Merge "*) exit 0 ;;
+esac
+
+CONF_FILE=".cape/commit-standards.conf"
+if [ ! -f "$CONF_FILE" ] && [ -f "commit-standards.conf" ]; then
+  CONF_FILE="commit-standards.conf"
+fi
+# Only the timer chosen in effort.tracker is queried (none | gtm | watson).
+TRACKER=$(git config -f "$CONF_FILE" effort.tracker 2>/dev/null || echo "none")
+
+# check whether gtm is active
+GTM_NOTE=""
+if [ "$TRACKER" = "gtm" ] && command -v gtm >/dev/null 2>&1; then
+  GTM_TIME=$(gtm status 2>/dev/null | grep "Total:" | grep -oE "[0-9]+h [0-9]+m|[0-9]+m" | head -1)
+  [ -n "$GTM_TIME" ] && GTM_NOTE="# gtm recorded: $GTM_TIME in this session"
+fi
+
+# check whether watson is active
+WATSON_NOTE=""
+if [ "$TRACKER" = "watson" ] && command -v watson >/dev/null 2>&1; then
+  WATSON_STATUS=$(watson status 2>/dev/null)
+  case "$WATSON_STATUS" in
+    "" | "No project started"*) ;;
+    *) WATSON_NOTE="# watson: $WATSON_STATUS" ;;
+  esac
+fi
+
+# Already has Author-mode (e.g. the .gitmessage template)? Don't repeat the trailers, only note the time.
+if grep -q "^Author-mode:" "$COMMIT_MSG_FILE" 2>/dev/null; then
+  for note in "$GTM_NOTE" "$WATSON_NOTE"; do
+    [ -n "$note" ] && printf '%s\n' "$note" >> "$COMMIT_MSG_FILE"
+  done
+  exit 0
+fi
+
+# load the scopes shown in the template
+SCOPE_HINT="domain/module"
+if [ -f "$CONF_FILE" ]; then
+  DOMAINS=$(git config -f "$CONF_FILE" standards.domains 2>/dev/null | tr ' ' '|')
+  SCOPE_HINT="($DOMAINS)/module"
+fi
+
+# append the trailer template (after a blank line at the end)
+cat >> "$COMMIT_MSG_FILE" << TEMPLATE
+
+# ─── Authorship ──────────────────────────────────────────────────────────────
+# Author-mode: human | ai | pair | review | autonomous | unknown
+# Agent:           (model name, if ai/pair/autonomous)
+# Agent-task:      (what the agent did)
+# Agent-iterations: N
+# Human-role:      (human role, if ai/pair)
+# Human-effort:    Xh Ym
+# Human-review:    Ym   (how much of Human-effort was review of AI code)
+# Agent-effort:    Ym
+$GTM_NOTE
+$WATSON_NOTE
+#
+# ─── Impact ────────────────────────────────────────────────────────────────
+# Risk:             low | medium | high | critical
+# Financial-impact: yes | no
+# Audit:            required | no
+# Compliance:       BACEN | LGPD | PCI-DSS | SOX | HIPAA
+# Affects:          scope1, scope2
+# Perf:             query 800ms→40ms
+#
+# ─── Breaking change (mandatory with ! in the header) ────────────────────
+# BREAKING CHANGE: what breaks and how to migrate
+# decision:        ADR-NNN
+# Migration:       scripts/migrations/YYYY-MM-DD-name.sql
+# Rollback:        how to undo
+#
+# ─── Traceability ─────────────────────────────────────────────────────────
+# Refs:        STORY-001
+# Closes:      #123
+# Tested-by:   staging uat
+# Reviewed-by: reviewer@example.com
+#
+# Format: type($SCOPE_HINT)[!]: description (max 72 chars)
+# Types: fix | feat | refactor | adapt
+TEMPLATE
+
+exit 0

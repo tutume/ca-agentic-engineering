@@ -1,0 +1,48 @@
+#!/bin/bash
+# hooks/post-commit
+# Post-commit actions: watson timer reset, gtm feedback.
+# Install: cp git-standards/hooks/post-commit .git/hooks/post-commit && chmod +x .git/hooks/post-commit
+
+SHA=$(git rev-parse --short HEAD)
+MSG=$(git log -1 --pretty=format:"%s")
+
+# Only the timer chosen in effort.tracker is touched (none | gtm | watson).
+CONF_FILE=".cape/commit-standards.conf"
+if [ ! -f "$CONF_FILE" ] && [ -f "commit-standards.conf" ]; then
+  CONF_FILE="commit-standards.conf"
+fi
+TRACKER=$(git config -f "$CONF_FILE" effort.tracker 2>/dev/null || echo "none")
+
+# ─── gtm: record the commit ────────────────────────────────────────────────
+if [ "$TRACKER" = "gtm" ] && command -v gtm >/dev/null 2>&1; then
+  gtm commit 2>/dev/null || true
+fi
+
+# ─── watson: stop tracking if active ─────────────────────────────────────
+if [ "$TRACKER" = "watson" ] && command -v watson >/dev/null 2>&1; then
+  WATSON_STATUS=$(watson status 2>/dev/null)
+  case "$WATSON_STATUS" in
+    "" | "No project started"*) ;;
+    *)
+      watson stop 2>/dev/null || true
+      echo "⏱  watson: tracking stopped after commit $SHA"
+      ;;
+  esac
+fi
+
+# ─── effort reminder when missing (except in autonomous mode) ────────────
+FULL_MSG=$(git log -1 --pretty=format:"%B")
+if ! echo "$FULL_MSG" | grep -q "^Author-mode:[[:space:]]*autonomous" && ! echo "$FULL_MSG" | grep -q "^Human-effort:"; then
+  echo ""
+  echo "💡 Reminder: add Human-effort with git notes:"
+  echo "   git notes add -m 'human-effort: Xh Ym' $SHA"
+fi
+
+# ─── breaking change warning ────────────────────────────────────────────
+if echo "$MSG" | grep -q "!:"; then
+  echo ""
+  echo "⚠️  Breaking change detected in $SHA"
+  echo "   Check that Migration and Rollback are documented."
+fi
+
+exit 0

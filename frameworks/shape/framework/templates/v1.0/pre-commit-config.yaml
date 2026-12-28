@@ -1,0 +1,71 @@
+# pre-commit-config.yaml
+# Rename to .pre-commit-config.yaml at the repository root.
+# Install: pip install pre-commit && pre-commit install --hook-type pre-commit --hook-type commit-msg
+#
+# Documentation: https://pre-commit.com
+
+repos:
+  # ─── Commit format validation ────────────────────────────────────────────
+  - repo: local
+    hooks:
+      - id: commit-msg-standards
+        name: Validate the commit convention
+        language: script
+        entry: git-standards/hooks/commit-msg
+        stages: [commit-msg]
+        always_run: true
+
+  # ─── Code quality ────────────────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+        name: Remove trailing whitespace
+      - id: end-of-file-fixer
+        name: Ensure files end with a newline
+      - id: check-merge-conflict
+        name: Detect merge conflict markers
+      - id: check-yaml
+        name: Validate YAML files
+        files: \.(yaml|yml)$
+      - id: check-json
+        name: Validate JSON files
+        files: \.json$
+      - id: check-added-large-files
+        name: Block files larger than 500KB
+        args: ['--maxkb=500']
+      - id: detect-private-key
+        name: Detect committed private keys
+
+  # ─── Secrets (recommended for financial systems) ──────────────────────────
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks
+        name: Detect secrets and credentials
+
+  # ─── Python (uncomment if the project uses Python) ───────────────────────
+  # - repo: https://github.com/astral-sh/ruff-pre-commit
+  #   rev: v0.4.4
+  #   hooks:
+  #     - id: ruff
+  #     - id: ruff-format
+
+  # ─── Node/TypeScript (uncomment if applicable) ───────────────────────────
+  # - repo: local
+  #   hooks:
+  #     - id: eslint
+  #       name: ESLint
+  #       language: node
+  #       entry: npx eslint --fix
+  #       files: \.(js|ts|tsx)$
+
+  # ─── Terraform ───────────────────────────────────────────────────────────
+  # - repo: https://github.com/antonbabenko/pre-commit-terraform
+  #   rev: v1.90.0
+  #   hooks:
+  #     - id: terraform_fmt
+  #     - id: terraform_validate
+
+default_stages: [pre-commit]
+fail_fast: false

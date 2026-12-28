@@ -1,0 +1,64 @@
+# CAAE & CAPE — Context-Aware Agentic Engineering (Docs Portal)
+
+> A modular engineering operating model for AI-assisted software development: **CAFE** (Fluid prototyping), **SHAPE** (Intent Specs & ISO/IEC 14764 Git provenance), **CAPE** (Tiered Principles & CAPE4AI Guardrails), **CA Concretizations** (OSI-FOSS tooling catalog & enterprise overlays), and **CASE** (OKLCH surfaces with checked WCAG 2.2 contrast).
+
+This portal documents the full CAAE ecosystem and the CAPE evaluator protocol. If you are an AI agent asked to **install** CAAE skills or native plugins, always use the canonical zero-telemetry SHA-256 installer protocol at [`https://tutume.github.io/ca-agentic-engineering/llms.txt`](https://tutume.github.io/ca-agentic-engineering/llms.txt) (`caae-skills.tar.gz`, `caae-plugin-antigravity.tar.gz`, `caae-plugin-claude-code.tar.gz`).
+
+## Docs (EN)
+
+- [CAAE Ecosystem Overview](./ecosystem.md): 5 standalone modules, `.cape/` control directory, Dual-Plane design, and `citizen` / `M0→M3` transformation ladder
+- [CAPE Home](./README.md): overview of CAPE and quickstart
+- [Full CAPE specification](./cape.md): main source — definition, rationale, and "when to apply" for each principle (`T1–T3`, `CAPE4AI`)
+- [Decision model (tiers)](./decision-model.md): self-sufficient checklist of tiers and guardrails used by evaluations
+- [Evaluator protocol](./evaluator.md): greenfield / brownfield / drift audit workflow
+- [Evaluator output — reference](./evaluator-example.md): canonical Phase 3 examples; schemas at `./cape-evaluator.schema.json` and `./cape-manifest.schema.json`
+- [Install and update](./install.md): SHA-256 native plugin bundles, portable skills, and drift maintenance
+- [CA Concretizations](./concretizations/README.md) & [Concretizer protocol](./concretizations/concretizer.md): OSI-FOSS catalog & `.cape/providers.yaml` enterprise overlays
+- [CAFE — Fluid Engineering](./cafe.md): Safe Evolving Vibe Coding (`fluid → hardening → production`) & Citizen Dev graduation
+- [SHAPE — Planning & Commits](./shape.md): Atomic Intent Specs (`STORY-NNN.md`), Dual-Plane projections, and ISO/IEC 14764 Git commit provenance
+- [CASE — Surface Ergonomics](./case.md): W3C DTCG 2025.10 OKLCH tokens & deterministic WCAG 2.2 contrast verification
+
+## Docs (PT-BR)
+
+- [Visão geral do CAPE](./pt-br/README.md): início rápido e módulos companheiros
+- [Ecossistema CAAE](./pt-br/ecosystem.md): 5 módulos independentes, diretório de controle `.cape/`, design Dual-Plane e escada `citizen` / `M0→M3`
+- [Documento completo (CAPE)](./pt-br/cape.md): definição, racional e "quando aplicar" de cada princípio
+- [Modelo de decisão (tiers)](./pt-br/decision-model.md): checklist autossuficiente de tiers e guardrails
+- [Protocolo do avaliador](./pt-br/evaluator.md): fluxo greenfield / brownfield / drift
+- [Saída do avaliador — referência](./pt-br/evaluator-example.md): exemplos canônicos da Fase 3
+- [Instalar e atualizar](./pt-br/install.md): bundles com SHA-256, plugins nativos e manutenção de drift
+- [CA Concretizations (PT-BR)](./concretizations/pt-br/README.md) & [Protocolo do concretizer](./concretizations/pt-br/concretizer.md)
+- [CAFE — Engenharia Fluida (PT-BR)](./pt-br/cafe.md)
+- [SHAPE — Planejamento & Commits (PT-BR)](./pt-br/shape.md)
+- [CASE — Ergonomia de Superfície (PT-BR)](./pt-br/case.md)
+
+## Instructions for agents
+
+There are two possible uses of CAPE in this context, and they are **not the same thing**:
+
+1. **Evaluate the repository based on CAPE** — run the evaluator protocol once over the project at hand (greenfield scaffold or brownfield/drift audit). Installs nothing persistently.
+2. **Install CAAE / CAPE continuously** — install the verified skill or native plugin bundle and let `cape-evaluator` write the guardrails into the agents' instruction targets + `.cape/manifest.yaml`.
+
+**If the user hasn't made explicit which of the two they want, ask before acting.**
+
+### Option 1 — Evaluate the repository (no persistent install)
+
+Read in order:
+1. [evaluator.md](evaluator.md) — workflow, scenario detection (Phase 0), context gathering (`C1–C13`, Phase 1), and drift detection
+2. [decision-model.md](decision-model.md) — self-sufficient tier and guardrail checklist
+3. [cape.md](cape.md) — load on demand to justify specific findings (Progressive Disclosure)
+
+Ask when required context is missing; never silently assume applicability.
+
+### Option 2 — Install or update CAAE / CAPE
+
+Follow the canonical zero-telemetry direct-download protocol in [`https://tutume.github.io/ca-agentic-engineering/llms.txt`](https://tutume.github.io/ca-agentic-engineering/llms.txt):
+- Verifies SHA-256 checksums before touching any existing installation (`caae-plugin-antigravity.tar.gz`, `caae-plugin-claude-code.tar.gz`, or portable `caae-skills.tar.gz`).
+- Zero telemetry, zero Node.js dependency, and clean orphan removal on updates.
+- Only use `npx skills` if the user explicitly requests the third-party CLI (see [install.md](install.md)).
+- Never install or overwrite files without explicit human confirmation (`CAPE-G-05`, `CAPE-G-08`).
+
+## Source
+
+- Repository: https://github.com/tutume/ca-agentic-engineering
+- Single source of CAPE: `frameworks/cape/CAPE.md`

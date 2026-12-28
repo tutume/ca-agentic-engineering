@@ -1,0 +1,47 @@
+{
+  "$description": "CASE — Context-Aware Surface Engineering canonical semantic tokens (W3C Design Tokens Community Group DTCG 2025.10 Color Module format, OKLCH color space, contrast checked against WCAG 2.2).",
+  "light-warm": {
+    "surface": {
+      "base": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.975, 0.008, 85] }, "$description": "Paper parchment base (CASE-T1-02)" },
+      "raised": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.995, 0.003, 85] }, "$description": "Subtle card lift" },
+      "overlay": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.950, 0.010, 85] }, "$description": "Recessed wells / overlays" }
+    },
+    "border": {
+      "subtle": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.875, 0.008, 85] }, "$description": "Decorative, chromatically neutral divider (CASE-T1-03)" },
+      "strong": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.618, 0.012, 85] }, "$description": "Control and container boundary (>= 3:1)" }
+    },
+    "text": {
+      "primary": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.200, 0.015, 60] }, "$description": "Deep charcoal body copy (>= 7:1)" },
+      "secondary": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.419, 0.012, 60] }, "$description": "Secondary read (>= 7:1, meets both profiles)" },
+      "tertiary": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.520, 0.010, 60] }, "$description": "Scaffolding labels / metadata (>= 4.5:1)" }
+    },
+    "accent": {
+      "info": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.550, 0.120, 240] }, "$description": "Equi-luminant semantic info (CASE-T1-05)" },
+      "danger": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.550, 0.180, 25] }, "$description": "Equi-luminant semantic danger (CASE-T1-05)" },
+      "warning": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.550, 0.115, 75] }, "$description": "Equi-luminant sRGB-in-gamut semantic warning (CASE-T1-05)" },
+      "success": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.550, 0.140, 145] }, "$description": "Equi-luminant semantic success (CASE-T1-05)" }
+    }
+  },
+  "dark-slate": {
+    "surface": {
+      "base": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.210, 0.015, 250] }, "$description": "Deep slate charcoal base (CASE-T1-02)" },
+      "raised": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.250, 0.018, 250] }, "$description": "Luminance elevation step 1 (CASE-T2-04)" },
+      "overlay": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.290, 0.020, 250] }, "$description": "Luminance elevation step 2 (CASE-T2-04)" }
+    },
+    "border": {
+      "subtle": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.460, 0.015, 250] }, "$description": "Decorative, chromatically neutral divider (CASE-T1-03)" },
+      "strong": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.560, 0.018, 250] }, "$description": "Control and container boundary (>= 3:1)" }
+    },
+    "text": {
+      "primary": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.900, 0.008, 250] }, "$description": "Soft ivory copy (>= 7:1)" },
+      "secondary": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.760, 0.010, 250] }, "$description": "Secondary read (>= 4.5:1, analytical profile)" },
+      "tertiary": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.680, 0.010, 250] }, "$description": "Muted captions (>= 4.5:1)" }
+    },
+    "accent": {
+      "info": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.720, 0.080, 240] }, "$description": "Attenuated chroma dark info (CASE-T2-05)" },
+      "danger": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.700, 0.110, 25] }, "$description": "Attenuated chroma dark danger (CASE-T2-05)" },
+      "warning": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.720, 0.090, 75] }, "$description": "Attenuated chroma dark warning (CASE-T2-05)" },
+      "success": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.720, 0.090, 145] }, "$description": "Attenuated chroma dark success (CASE-T2-05)" }
+    }
+  }
+}

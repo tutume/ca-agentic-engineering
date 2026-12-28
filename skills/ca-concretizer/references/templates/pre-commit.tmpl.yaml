@@ -1,0 +1,9 @@
+# Written by ca-concretizer. If the repository already has a .pre-commit-config.yaml, add only the item under its `repos:`.
+repos:
+  # Appended by ca-concretizer for {{principle_code}} ({{category}}).
+  # Tool: {{tool_name}} — see catalog/{{tier_file}}#{{principle_code}}
+  # Note: when the catalog entry specifies `repo: "local"`, omit `rev` and set `entry: {{tool_cmd}}` + `language: system`.
+  - repo: {{repo_url}}
+    rev: {{pinned_rev}}
+    hooks:
+      - id: {{hook_id}}

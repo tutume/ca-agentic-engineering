@@ -1,0 +1,11 @@
+{
+  "name": "caae",
+  "version": "2026.7.8",
+  "license": "Apache-2.0 AND CC-BY-4.0",
+  "description": "Context-Aware Agentic Engineering suite: CAFE (Safe Evolving Vibe Coding & Citizen Dev), SHAPE (Intent Specs & Git Provenance), CAPE (Tiered Rigor & CAPE4AI), Concretizations (FOSS + Overlays), and CASE (OKLCH Surfaces + WCAG 2.2 Contrast).",
+  "author": {
+    "name": "tutume"
+  },
+  "homepage": "https://tutume.github.io/ca-agentic-engineering/",
+  "repository": "https://github.com/tutume/ca-agentic-engineering"
+}

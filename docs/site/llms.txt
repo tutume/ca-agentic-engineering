@@ -1,0 +1,307 @@
+# CAAE — Context-Aware Agentic Engineering (`Experimental`)
+
+> One operating model, five 100% standalone capabilities, zero ceremony without context. From Safe Evolving Vibe Coding (`CAFE`) to 100% agentic Human-on-the-Loop software engineering (`M3`). Licensed under `Apache-2.0` (code/skills/plugins) and `CC-BY-4.0` (specifications/docs), with attribution required via `NOTICE`.
+
+## For AI Agents: Full Install, Verify & Update Protocol (Zero Telemetry, Deterministic Orphan Cleanup)
+
+Do **not** use third-party skill registries or telemetry-reporting CLIs for this host. Fetch the SHA-256 checksummed bundles directly from this site using `curl`, `tar`, and `python3`.
+
+- **Base URL:** `https://tutume.github.io/ca-agentic-engineering`
+- **Machine Index:** `https://tutume.github.io/ca-agentic-engineering/skills/index.json`
+- **Antigravity Full Plugin:** `https://tutume.github.io/ca-agentic-engineering/skills/caae-plugin-antigravity.tar.gz` (+ `.sha256`)
+- **Claude Code Full Plugin:** `https://tutume.github.io/ca-agentic-engineering/skills/caae-plugin-claude-code.tar.gz` (+ `.sha256`)
+- **Portable Skills Only (6 skills):** `https://tutume.github.io/ca-agentic-engineering/skills/caae-skills.tar.gz` (+ `.sha256`)
+
+### 1. Ask Scope First (Local vs. Global)
+
+Before installing, **ask the user** whether they want **local (project)** scope (default, versionable) or **global (user)** scope if not already specified:
+
+| Agent | Local (Project Scope) | Global (User Scope) | What Gets Installed |
+| :--- | :--- | :--- | :--- |
+| **Antigravity** | `.agents/skills/` + `.agents/rules/cafe-zones.md` | `~/.gemini/config/plugins/caae/` *(full plugin)* | All 6 skills + `rules/AGENTS.md` (`.agents/rules/cafe-zones.md` locally) + `hooks.json` & `shadow-architect` in global plugin |
+| **Claude Code** | `.claude/{skills,agents,commands,hooks}/` + `.claude/settings.json` | `~/.claude/{skills,agents,commands,hooks}/` + `~/.claude/settings.json` | All 6 skills + `shadow-architect` agent + SHAPE `/commit-*` commands + `PreToolUse` `cafe_guard.py` hook |
+| **Cursor / Codex / OpenCode / Windsurf** | `.agents/skills/` | — *(or `~/.codeium/windsurf/skills/`)* | All 6 portable skills |
+
+> **Antigravity duplicate guard:** If installing **global** on Antigravity, extract **only** into `~/.gemini/config/plugins/caae/` — do **not** also extract into `~/.gemini/config/skills/` (that would register `/ca-bootstrap` twice).
+
+### 2. Intent: Install & Clean Update ("Install https://tutume.github.io/ca-agentic-engineering")
+
+Prerequisites: `curl`, `tar`, `python3`, and `shasum` (macOS) or `sha256sum` (Linux).
+
+Every installer below performs **surgical orphan cleanup** before unpacking:
+- In dedicated plugin directories (`~/.gemini/config/plugins/caae`), it stages the verified archive first and replaces the target cleanly once verified.
+- In shared directories (`.agents/` and `.claude/`), it removes **only** files previously recorded in `.caae-installed-files.txt` plus the 6 CAAE skill directories (`ca-bootstrap`, `cafe-orchestrator`, `cape-evaluator`, `ca-concretizer`, `shape-ops`, `case-surface`), pruning removed/renamed CAAE files while leaving all third-party user skills, commands, agents, and settings untouched.
+
+#### Option A — Antigravity (Global Plugin or Local `.agents`)
+
+```bash
+(
+set -eu
+BASE="https://tutume.github.io/ca-agentic-engineering/skills"
+PKG="caae-plugin-antigravity.tar.gz"
+SCOPE="global"   # set to "local" for project-scoped .agents/ install
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+curl -fsSL "$BASE/$PKG" -o "$TMP/$PKG"
+curl -fsSL "$BASE/$PKG.sha256" -o "$TMP/$PKG.sha256"
+(
+  cd "$TMP"
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 -c "$PKG.sha256"
+  else
+    sha256sum -c "$PKG.sha256"
+  fi
+)
+
+mkdir -p "$TMP/unpack"
+tar -xzf "$TMP/$PKG" -C "$TMP/unpack"
+
+if [ "$SCOPE" = "global" ]; then
+  TARGET="$HOME/.gemini/config/plugins/caae"
+  mkdir -p "$(dirname "$TARGET")"
+  STAGE="$(mktemp -d "$(dirname "$TARGET")/.caae-stage.XXXXXX")"
+  cp -R "$TMP/unpack/." "$STAGE/"
+  cp "$TMP/$PKG.sha256" "$STAGE/.caae-bundle.sha256"
+  rm -rf "$TARGET"
+  mv "$STAGE" "$TARGET"
+else
+  mkdir -p .agents
+  python3 - "$TMP/unpack" ".agents" "$TMP/$PKG.sha256" <<'PY'
+import pathlib, shutil, sys
+unpack, target, sha_src = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+owned_skills = ("ca-bootstrap", "cafe-orchestrator", "cape-evaluator", "ca-concretizer", "shape-ops", "case-surface")
+manifest = target / ".caae-installed-files.txt"
+if manifest.is_file():
+    for raw in manifest.read_text(encoding="utf-8").splitlines():
+        rel = pathlib.PurePosixPath(raw.strip())
+        if not raw.strip() or rel.is_absolute() or ".." in rel.parts:
+            continue
+        p = target / rel
+        if p.is_file() or p.is_symlink():
+            p.unlink()
+            cur = p.parent
+            while cur != target and cur.exists() and not any(cur.iterdir()):
+                cur.rmdir()
+                cur = cur.parent
+for s in owned_skills:
+    shutil.rmtree(target / "skills" / s, ignore_errors=True)
+installed = []
+for src in sorted((unpack / "skills").rglob("*")):
+    if src.is_file():
+        rel = pathlib.Path("skills") / src.relative_to(unpack / "skills")
+        dst = target / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        installed.append(rel.as_posix())
+rule_src = unpack / "rules" / "AGENTS.md"
+if rule_src.is_file():
+    rel = pathlib.Path("rules/cafe-zones.md")
+    dst = target / rel
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(rule_src, dst)
+    installed.append(rel.as_posix())
+manifest.write_text("\n".join(sorted(installed)) + "\n", encoding="utf-8")
+shutil.copy2(sha_src, target / ".caae-bundle.sha256")
+PY
+fi
+)
+```
+
+#### Option B — Claude Code (Local `.claude` or Global `~/.claude`)
+
+```bash
+(
+set -eu
+BASE="https://tutume.github.io/ca-agentic-engineering/skills"
+PKG="caae-plugin-claude-code.tar.gz"
+TARGET=".claude"   # use "$HOME/.claude" for global scope
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+curl -fsSL "$BASE/$PKG" -o "$TMP/$PKG"
+curl -fsSL "$BASE/$PKG.sha256" -o "$TMP/$PKG.sha256"
+(
+  cd "$TMP"
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 -c "$PKG.sha256"
+  else
+    sha256sum -c "$PKG.sha256"
+  fi
+)
+
+mkdir -p "$TMP/unpack" "$TARGET"
+tar -xzf "$TMP/$PKG" -C "$TMP/unpack"
+
+python3 - "$TMP/unpack" "$TARGET" "$TMP/$PKG.sha256" <<'PY'
+import json, pathlib, shutil, sys
+raw_target = sys.argv[2]
+is_local = not pathlib.Path(raw_target).is_absolute()
+unpack, target, sha_src = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+owned_skills = ("ca-bootstrap", "cafe-orchestrator", "cape-evaluator", "ca-concretizer", "shape-ops", "case-surface")
+manifest = target / ".caae-installed-files.txt"
+if manifest.is_file():
+    for raw in manifest.read_text(encoding="utf-8").splitlines():
+        rel = pathlib.PurePosixPath(raw.strip())
+        if not raw.strip() or rel.is_absolute() or ".." in rel.parts:
+            continue
+        p = target / rel
+        if p.is_file() or p.is_symlink():
+            p.unlink()
+            cur = p.parent
+            while cur != target and cur.exists() and not any(cur.iterdir()):
+                cur.rmdir()
+                cur = cur.parent
+for s in owned_skills:
+    shutil.rmtree(target / "skills" / s, ignore_errors=True)
+
+installed = []
+for folder in ("skills", "agents", "commands"):
+    src_root = unpack / folder
+    if not src_root.exists():
+        continue
+    for src in sorted(src_root.rglob("*")):
+        if src.is_file():
+            rel = pathlib.Path(folder) / src.relative_to(src_root)
+            dst = target / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            installed.append(rel.as_posix())
+
+guard_src = unpack / "hooks" / "cafe_guard.py"
+if guard_src.is_file():
+    rel = pathlib.Path("hooks/cafe_guard.py")
+    dst = target / rel
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(guard_src, dst)
+    dst.chmod(0o755)
+    installed.append(rel.as_posix())
+
+manifest.write_text("\n".join(sorted(installed)) + "\n", encoding="utf-8")
+shutil.copy2(sha_src, target / ".caae-bundle.sha256")
+
+settings_path = target / "settings.json"
+data = json.loads(settings_path.read_text(encoding="utf-8")) if settings_path.exists() else {}
+hooks = data.setdefault("hooks", {})
+pre = [e for e in hooks.get("PreToolUse", []) if "cafe_guard.py" not in json.dumps(e)]
+if is_local:
+    guard_cmd = 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/cafe_guard.py"'
+else:
+    guard_cmd = f'python3 "{target / "hooks" / "cafe_guard.py"}"'
+pre.append({
+    "matcher": "Write|Edit|MultiEdit",
+    "hooks": [{"type": "command", "command": guard_cmd, "onFailure": "block"}],
+})
+hooks["PreToolUse"] = pre
+settings_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+)
+```
+
+#### Option C — Portable Skills Only (Cursor / Codex / OpenCode / Windsurf, or Single Skill)
+
+```bash
+(
+set -eu
+BASE="https://tutume.github.io/ca-agentic-engineering/skills"
+TARGET=".agents/skills"
+ONLY_SKILL=""   # optional: set e.g. "cape-evaluator" to install/update only one skill
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+curl -fsSL "$BASE/caae-skills.tar.gz" -o "$TMP/caae-skills.tar.gz"
+curl -fsSL "$BASE/caae-skills.tar.gz.sha256" -o "$TMP/caae-skills.tar.gz.sha256"
+(
+  cd "$TMP"
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 -c caae-skills.tar.gz.sha256
+  else
+    sha256sum -c caae-skills.tar.gz.sha256
+  fi
+)
+
+mkdir -p "$TMP/unpack" "$TARGET"
+tar -xzf "$TMP/caae-skills.tar.gz" -C "$TMP/unpack"
+
+python3 - "$TMP/unpack" "$TARGET" "$TMP/caae-skills.tar.gz.sha256" "$ONLY_SKILL" <<'PY'
+import pathlib, shutil, sys
+unpack, target, sha_src = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+only = sys.argv[4].strip()
+all_skills = ("ca-bootstrap", "cafe-orchestrator", "cape-evaluator", "ca-concretizer", "shape-ops", "case-surface")
+if only and only not in all_skills:
+    raise SystemExit(f"ERROR: unknown skill {only!r}. Expected one of: {', '.join(all_skills)}")
+selected = (only,) if only else all_skills
+manifest = target / ".caae-installed-files.txt"
+prev_keep = []
+if manifest.is_file():
+    for raw in manifest.read_text(encoding="utf-8").splitlines():
+        s = raw.strip()
+        rel = pathlib.PurePosixPath(s)
+        if not s or rel.is_absolute() or ".." in rel.parts:
+            continue
+        if only and rel.parts[0] != only and rel.parts[0] in all_skills:
+            prev_keep.append(s)
+            continue
+        p = target / rel
+        if p.is_file() or p.is_symlink():
+            p.unlink()
+            cur = p.parent
+            while cur != target and cur.exists() and not any(cur.iterdir()):
+                cur.rmdir()
+                cur = cur.parent
+for sk in selected:
+    shutil.rmtree(target / sk, ignore_errors=True)
+
+installed = list(prev_keep)
+for sk in selected:
+    sk_root = unpack / sk
+    for src in sorted(sk_root.rglob("*")):
+        if src.is_file():
+            rel = pathlib.Path(sk) / src.relative_to(sk_root)
+            dst = target / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            installed.append(rel.as_posix())
+for sk in selected:
+    for legal in ("LICENSE", "LICENSE-DOCS", "NOTICE"):
+        lf = unpack / legal
+        if lf.is_file():
+            rel = pathlib.Path(sk) / legal
+            dst = target / rel
+            shutil.copy2(lf, dst)
+            installed.append(rel.as_posix())
+
+manifest.write_text("\n".join(sorted(set(installed))) + "\n", encoding="utf-8")
+if only:
+    shutil.copy2(sha_src, target / f".caae-skill-{only}.sha256")
+else:
+    shutil.copy2(sha_src, target / ".caae-skills.sha256")
+    for per_skill in target.glob(".caae-skill-*.sha256"):
+        per_skill.unlink()
+PY
+)
+```
+
+**Next step after install:** suggest running `/ca-bootstrap` so the user can choose **Fluid Mode (`CAFE`)** or **Governed Engineering (`CAPE` `M0–M3`)** for the current repository.
+
+### 3. Intent: Verify ("Verify with https://tutume.github.io/ca-agentic-engineering")
+
+1. Check if `cape-evaluator` is installed in the active agent's skills/plugin directory.
+2. If installed, optionally compare `.caae-bundle.sha256` (or `.caae-skills.sha256`) against `https://tutume.github.io/ca-agentic-engineering/skills/index.json` and report if a newer version is available.
+3. If not installed, offer to run **Intent 2 (Install)** first (confirming local vs. global scope with the user).
+4. Run the `cape-evaluator` skill protocol against the current repository to audit `C1–C13` context triggers, `.cape/manifest.yaml` / `AGENTS.md` drift, and active guardrails.
+
+### 4. Intent: Update
+
+Compare the local `.caae-bundle.sha256` (or `.caae-skills.sha256` for full portable installs, and `.caae-skill-<name>.sha256` for single-skill updates) with the remote `.sha256`. If different, re-run the **Install & Clean Update** snippet for the active agent — it automatically purges stale/removed CAAE files recorded in `.caae-installed-files.txt` (and owned CAAE skill folders) before writing the new files, without touching any non-CAAE user files.
+
+## Capabilities Included in the Bundles
+
+Every capability works **100% independently** with zero hard dependencies on sibling modules. When combined (or orchestrated via `ca-bootstrap`), they consolidate control-plane state under a single `.cape/` directory (`.cape/manifest.yaml`, `.cape/providers.yaml`, `.cape/fluid-context.md`, `.cape/commit-standards.conf`):
+
+- **`ca-bootstrap`** — Entry-point orchestrator that detects repository state and routes between Fluid Mode (`CAFE`) and Governed Engineering (`CAPE` `M0–M3`).
+- **`cafe-orchestrator`** (*CAFE — Context-Aware Fluid Engineering*) — Safe Evolving Vibe Coding & Governed Citizen Development (`fluid -> hardening -> production`), with `.cape/fluid-context.md` Fluid Context Trail.
+- **`cape-evaluator`** (*CAPE — Context-Aware Pragmatic Engineering*) — Constitutional core of tiered principles (`T1–T3`), context/scale triggers (`C1–C13`), `CAPE4AI` guardrails, and `AGENTS.md` drift detection.
+- **`ca-concretizer`** (*CA Concretizations*) — Zero-lock-in OSI-FOSS tooling catalog covering `CAPE-*`, `CASE-*`, `CAFE` gates (`cafe-gates.tmpl.yml`), and `SHAPE` gates, plus `.cape/providers.yaml` enterprise overlays.
+- **`shape-ops`** (*SHAPE — Stories Help Align Planning and Engineering*) — Atomic Intent Specs (`docs/stories/STORY-NNN.md` or `stories/STORY-NNN.md`), Dual-Plane projections (`render_projections.py`), Type-1 ADRs, and ISO/IEC 14764 Git commit hook (`commit-msg` reading `.cape/commit-standards.conf`).
+- **`case-surface`** (*CASE — Context-Aware Surface Engineering*) — Perceptual visual ergonomics, W3C DTCG 2025.10 OKLCH design tokens (`case.tokens.json`), and deterministic WCAG 2.2 contrast linter (`case_lint.py`).

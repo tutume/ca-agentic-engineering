@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify JSON Schemas, SBOM, and CAPE evaluator handoff
+        run: |
+          python3 -c '
+          import json, pathlib
+          for p in [
+              "frameworks/cape/capability/core/cape-manifest.schema.json",
+              "frameworks/cape/capability/core/cape-evaluator.schema.json",
+              "docs/site/.well-known/agent-skills/index.json",
+              "docs/site/skills/index.json",
+              "docs/site/skills/sbom.cdx.json",
+              "dist/plugins/antigravity/plugin.json",
+              "dist/plugins/claude-code/.claude-plugin/plugin.json",
+          ]:
+              json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
+          print("OK: JSON schemas, manifests, and SBOM valid")
+          '
+          python3 skills/cape-evaluator/scripts/validate_output.py frameworks/cape/capability/core/cape-evaluator.example.json
+
+      - name: Verify CASE DTCG 2025.10 OKLCH tokens and WCAG 2.2 contrast
+        run: |
+          python3 frameworks/case/capability/case_lint.py frameworks/case/tokens/case.tokens.json docs/site/case.tokens.json
+
+      - name: Verify SHAPE commit-msg hook and Dual-Plane projections
+        run: |
+          python3 -c '
+          import pathlib, shutil, subprocess, sys, tempfile
+          with tempfile.TemporaryDirectory() as tmp:
+              root = pathlib.Path(tmp)
+              (root / ".cape").mkdir()
+              (root / ".cape" / "commit-standards.conf").write_text("[standards]\n  domains = core\n  modules-core = api\n", encoding="utf-8")
+              msg = root / "COMMIT_EDITMSG"
+              msg.write_text("# comment\n\nfeat(core/api): verify public CI hook\n\nAuthor-mode: human\nRisk: low\n", encoding="utf-8")
+              subprocess.run(["bash", str(pathlib.Path("skills/shape-ops/hooks/commit-msg").resolve()), str(msg)], cwd=root, check=True)
+              (root / "docs" / "stories").mkdir(parents=True)
+              shutil.copy2("skills/shape-ops/references/intent-spec.template.md", root / "docs" / "stories" / "STORY-001.md")
+              subprocess.run([sys.executable, "skills/shape-ops/scripts/render_projections.py", "--root", str(root)], check=True)
+              assert (root / "docs" / "STORIES.projected.md").exists()
+              assert (root / "docs" / "ROADMAP.projected.md").exists()
+          print("OK: SHAPE commit-msg and render_projections.py verified")
+          '
+
+      - name: Verify CAFE standalone gate
+        run: |
+          python3 -c '
+          import pathlib, subprocess, sys, tempfile
+          with tempfile.TemporaryDirectory() as tmp:
+              root = pathlib.Path(tmp)
+              subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+              subprocess.run([sys.executable, str(pathlib.Path("skills/cafe-orchestrator/scripts/cafe_gate.py").resolve()), "fluid-check", "--init-manifest"], cwd=root, check=True)
+          print("OK: CAFE standalone gate verified")
+          '
+
+      - name: Verify SHA-256 checksums of published bundles
+        run: |
+          (cd docs/site/skills && sha256sum -c caae-skills.tar.gz.sha256 caae-plugin-antigravity.tar.gz.sha256 caae-plugin-claude-code.tar.gz.sha256)

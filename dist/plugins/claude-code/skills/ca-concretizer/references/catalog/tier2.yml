@@ -1,0 +1,340 @@
+# CAPE Tier 2 — Conditional (Architectural Adapters)
+# Assumes every trigger question (C1–C13 in cape-evaluator.md) is active.
+
+- principle: CAPE-T2-03
+  category: "Container / orchestration runtime"
+  recommended:
+    name: "Kubernetes + Podman"
+    license: "Apache-2.0 (both)"
+  avoid:
+    name: "Docker Desktop"
+    reason: "Free only under restrictive terms for larger orgs; not a pure OSS distribution model. Podman is daemonless and Apache-2.0."
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T2-03
+  category: "Secrets management (config in environment)"
+  recommended:
+    name: "SOPS + age, or OpenBao"
+    license: "MPL-2.0 (SOPS, OpenBao) / BSD-3-Clause (age)"
+  note: "The CAFE fluid gate accepts a tracked SOPS file only when every value in it is encrypted. A file that leaves some in plain text (unencrypted_suffix, encrypted_regex) still fails it."
+  avoid:
+    name: "HashiCorp Vault"
+    reason: "Relicensed to BSL in 2023 — no longer OSI open source. OpenBao is the Linux Foundation fork."
+  last_verified: "2026-12-21"
+
+- principle: CAPE-T2-04
+  category: "Metrics / logs / traces"
+  recommended:
+    name: "OpenTelemetry + Prometheus + Grafana + Loki + Tempo"
+    license: "Apache-2.0 (OTel, Prometheus) / AGPL-3.0 (Grafana, Loki, Tempo)"
+    url: "https://opentelemetry.io"
+  avoid:
+    name: "Elastic Stack"
+    reason: "Relicensed away from Apache-2.0 in 2021 (SSPL/Elastic License); although AGPLv3 was added in 2024, OpenTelemetry + OpenSearch (Apache-2.0) avoid single-vendor dual-licensing and restrictive copyleft."
+  alternatives:
+    - name: "OpenSearch"
+      license: "Apache-2.0"
+  stacks:
+    nodejs:
+      tool: "Pino + OpenTelemetry Node SDK"
+      license: "MIT (Pino) / Apache-2.0 (OpenTelemetry)"
+      package: "pino, @opentelemetry/sdk-node"
+    golang:
+      tool: "log/slog + otelslog + OpenTelemetry Go SDK"
+      license: "BSD-3-Clause (log/slog) / Apache-2.0 (OpenTelemetry)"
+      package: "go.opentelemetry.io/otel, go.opentelemetry.io/contrib/bridges/otelslog"
+    rust:
+      tool: "tracing + tracing-opentelemetry + opentelemetry"
+      license: "MIT (tracing) / Apache-2.0 (OpenTelemetry)"
+      package: "tracing, tracing-opentelemetry, opentelemetry"
+    python:
+      tool: "structlog + opentelemetry-sdk"
+      license: "MIT / Apache-2.0"
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T2-05
+  category: "Retry / circuit breaker (code-level)"
+  recommended:
+    name: "Stack-specific: cockatiel (Node), failsafe-go (Go), tower + backon (Rust), tenacity (Python), resilience4j (Java)"
+    license: "Apache-2.0 / BSD / MIT (varies)"
+  stacks:
+    nodejs:
+      tool: "cockatiel"
+      package: "cockatiel"
+      license: "MIT"
+      alternatives:
+        - tool: "opossum"
+          license: "Apache-2.0"
+    golang:
+      tool: "failsafe-go"
+      license: "MIT"
+      url: "https://github.com/failsafe-go/failsafe-go"
+      alternatives:
+        - tool: "sony/gobreaker"
+          license: "MIT"
+    rust:
+      tool: "tower + backon"
+      license: "MIT (tower) / Apache-2.0 (backon)"
+    python:
+      tool: "tenacity"
+      license: "Apache-2.0"
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T2-05
+  category: "Chaos engineering"
+  recommended:
+    name: "Chaos Mesh"
+    license: "Apache-2.0"
+  alternatives:
+    - name: "LitmusChaos"
+      license: "Apache-2.0"
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T2-06
+  category: "Idempotency key / dedup store"
+  recommended:
+    name: "Valkey"
+    license: "BSD-3-Clause"
+  avoid:
+    name: "Redis"
+    reason: "Relicensed away from BSD-3-Clause in 2024 (SSPL/RSALv2, with AGPLv3 added in Redis 8). Valkey is the Linux Foundation BSD-3-Clause fork, drop-in compatible without copyleft or single-vendor relicensing risk."
+  last_verified: "2026-12-21"
+
+- principle: CAPE-T2-07
+  category: "ADR tooling (supports Reversibility of Decisions)"
+  recommended:
+    name: "adr-tools"
+    license: "GPL-3.0-or-later (tool) / CC-BY-4.0 (generated templates)"
+  alternatives:
+    - name: "log4brains"
+      license: "Apache-2.0"
+  last_verified: "2026-12-21"
+
+- principle: CAPE-T2-08
+  category: "API contract spec + lint"
+  recommended:
+    name: "OpenAPI + Spectral"
+    license: "Apache-2.0"
+  stacks:
+    nodejs:
+      tool: "Spectral (@stoplight/spectral-cli)"
+      license: "Apache-2.0"
+      task_name: "api:lint"
+      cmd: "npx @stoplight/spectral-cli lint api/openapi.yaml"
+      ci_cmd: "npx @stoplight/spectral-cli lint api/openapi.yaml --fail-severity=error"
+      requires:
+        packages: ["@stoplight/spectral-cli"]
+        config: [".spectral.yaml", "api/openapi.yaml"]
+      pre_commit:
+        repo: "local"
+        hooks:
+          - id: "spectral-lint"
+            name: "Spectral OpenAPI lint"
+            entry: "npx @stoplight/spectral-cli lint"
+            language: "system"
+            files: "^api/.*\\.(ya?ml|json)$"
+    golang:
+      tool: "Spectral + oapi-codegen"
+      license: "Apache-2.0"
+      task_name: "api:lint"
+      cmd: "spectral lint api/openapi.yaml"
+      ci_cmd: "spectral lint api/openapi.yaml --fail-severity=error"
+      requires:
+        config: [".spectral.yaml", "api/openapi.yaml"]
+    rust:
+      tool: "utoipa + Spectral"
+      license: "MIT OR Apache-2.0 (utoipa) / Apache-2.0 (Spectral)"
+      task_name: "api:lint"
+      cmd: "spectral lint api/openapi.yaml"
+      ci_cmd: "spectral lint api/openapi.yaml --fail-severity=error"
+      requires:
+        config: [".spectral.yaml", "api/openapi.yaml"]
+  last_verified: "2026-12-21"
+
+- principle: CAPE-T2-08
+  category: "Schema registry"
+  recommended:
+    name: "Apicurio Registry"
+    license: "Apache-2.0"
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T2-08
+  category: "Protobuf contract-first tooling"
+  recommended:
+    name: "Buf"
+    license: "Apache-2.0"
+  stacks:
+    nodejs:
+      tool: "Buf + ts-proto"
+      license: "Apache-2.0"
+      task_name: "proto:lint"
+      cmd: "buf lint && buf breaking --against '.git#branch=main'"
+      ci_cmd: "buf lint && buf breaking --against '.git#branch=main'"
+    golang:
+      tool: "Buf + protoc-gen-go"
+      license: "Apache-2.0 (Buf) / BSD-3-Clause (protoc-gen-go)"
+      task_name: "proto:lint"
+      cmd: "buf lint && buf breaking --against '.git#branch=main'"
+      ci_cmd: "buf lint && buf breaking --against '.git#branch=main'"
+    rust:
+      tool: "Buf + prost + tonic"
+      license: "Apache-2.0 (Buf, prost) / MIT (tonic)"
+      task_name: "proto:lint"
+      cmd: "buf lint && buf breaking --against '.git#branch=main'"
+      ci_cmd: "buf lint && buf breaking --against '.git#branch=main'"
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T2-09
+  category: "SAST"
+  recommended:
+    name: "Opengrep / Semgrep OSS"
+    license: "LGPL-2.1 (Opengrep community fork & Semgrep OSS CLI)"
+  alternatives:
+    - name: "CodeQL"
+      license: "Free for public repos only — not OSI open source for the CLI"
+  last_verified: "2026-12-09"
+
+- principle: CAPE-T2-09
+  category: "DAST"
+  recommended:
+    name: "ZAP (Zed Attack Proxy, maintained with Checkmarx)"
+    license: "Apache-2.0"
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T2-09
+  category: "Secret scanning"
+  recommended:
+    name: "Gitleaks"
+    license: "MIT"
+    task_name: "secrets:scan"
+    cmd: "gitleaks detect --redact --verbose"
+    ci_cmd: "gitleaks detect --redact --verbose"
+    pre_commit:
+      repo: "https://github.com/gitleaks/gitleaks"
+      rev: "v8.30.1"
+      hooks:
+        - id: "gitleaks"
+  alternatives:
+    - name: "TruffleHog"
+      license: "AGPL-3.0"
+  last_verified: "2026-12-24"
+
+- principle: CAPE-T2-09
+  category: "Dependency / container vulnerability scanning"
+  recommended:
+    name: "Trivy"
+    license: "Apache-2.0"
+  alternatives:
+    - name: "Grype"
+      license: "Apache-2.0"
+  stacks:
+    nodejs:
+      tool: "osv-scanner"
+      license: "Apache-2.0 (osv-scanner)"
+      task_name: "vuln:check"
+      cmd: "osv-scanner scan source -r ."
+      ci_cmd: "osv-scanner scan source -r ."
+    golang:
+      tool: "govulncheck"
+      license: "BSD-3-Clause"
+      task_name: "vuln:check"
+      cmd: "govulncheck ./..."
+      ci_cmd: "govulncheck ./..."
+      pre_commit:
+        repo: "local"
+        hooks:
+          - id: "govulncheck"
+            name: "govulncheck"
+            entry: "govulncheck ./..."
+            language: "system"
+            files: "go\\.(mod|sum)$|\\.go$"
+            pass_filenames: false
+    rust:
+      tool: "cargo-audit + cargo-deny"
+      license: "Apache-2.0 OR MIT"
+      task_name: "vuln:check"
+      cmd: "cargo audit && cargo deny check advisories"
+      ci_cmd: "cargo audit && cargo deny check advisories"
+      pre_commit:
+        repo: "https://github.com/EmbarkStudios/cargo-deny"
+        rev: "0.22.3"
+        hooks:
+          - id: "cargo-deny"
+            args: ["check", "advisories"]
+    python:
+      tool: "pip-audit"
+      license: "Apache-2.0"
+      task_name: "vuln:check"
+      cmd: "pip-audit"
+      ci_cmd: "pip-audit"
+  last_verified: "2026-12-24"
+
+- principle: CAPE-T2-09
+  category: "Threat modeling"
+  recommended:
+    name: "OWASP Threat Dragon"
+    license: "Apache-2.0"
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T2-09
+  category: "Zero Trust workload identity"
+  recommended:
+    name: "SPIFFE/SPIRE"
+    license: "Apache-2.0"
+  last_verified: "2026-09-18"
+
+- principle: CAPE-T2-10
+  category: "Feature flags"
+  recommended:
+    name: "OpenFeature + flagd"
+    license: "Apache-2.0 (CNCF spec + implementation)"
+  alternatives:
+    - name: "Unleash"
+      license: "AGPL-3.0 (server, since v8) / Apache-2.0 (client SDKs)"
+  stacks:
+    nodejs:
+      tool: "@openfeature/server-sdk + flagd (or Unleash)"
+      license: "Apache-2.0 (OpenFeature & client SDKs; Unleash server is AGPL-3.0)"
+    golang:
+      tool: "github.com/open-feature/go-sdk + flagd (or Unleash)"
+      license: "Apache-2.0 (OpenFeature & client SDKs; Unleash server is AGPL-3.0)"
+    rust:
+      tool: "open-feature + flagd (or unleash-api-client)"
+      license: "Apache-2.0 (OpenFeature & client SDKs; Unleash server is AGPL-3.0)"
+  last_verified: "2026-12-21"
+
+- principle: CAPE-T2-11
+  category: "SBOM generation + vulnerability match"
+  recommended:
+    name: "Syft + Grype"
+    license: "Apache-2.0"
+  alternatives:
+    - name: "OSV-Scanner"
+      license: "Apache-2.0"
+  stacks:
+    nodejs:
+      tool: "@cyclonedx/cdxgen"
+      license: "Apache-2.0"
+      task_name: "sbom:generate"
+      cmd: "npx @cyclonedx/cdxgen -t nodejs -o bom.json"
+      ci_cmd: "npx @cyclonedx/cdxgen -t nodejs -o bom.json"
+    golang:
+      tool: "cyclonedx-gomod"
+      license: "Apache-2.0"
+      task_name: "sbom:generate"
+      cmd: "cyclonedx-gomod app -json -licenses -output bom.json"
+      ci_cmd: "cyclonedx-gomod app -json -licenses -output bom.json"
+    rust:
+      tool: "cargo-cyclonedx + cargo-auditable"
+      license: "Apache-2.0 (cargo-cyclonedx) / Apache-2.0 OR MIT (cargo-auditable)"
+      task_name: "sbom:generate"
+      cmd: "cargo cyclonedx --format json --override-filename bom"
+      ci_cmd: "cargo cyclonedx --format json --override-filename bom"
+  last_verified: "2026-12-21"
+
+- principle: CAPE-T2-11
+  category: "Signing / provenance"
+  recommended:
+    name: "Sigstore (cosign, rekor, fulcio)"
+    license: "Apache-2.0"
+  last_verified: "2026-09-18"

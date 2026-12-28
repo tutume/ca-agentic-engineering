@@ -1,0 +1,29 @@
+Context-Aware Agentic Engineering (CAAE) — CAPE · Concretizations · CAFE · SHAPE · CASE
+Copyright 2026 tutume (https://github.com/tutume)
+
+This product includes software, Agent Skills, plugins, schemas, design tokens,
+and engineering specifications developed by tutume as part of the Context-Aware
+Agentic Engineering (CAAE) project:
+
+  https://github.com/tutume/ca-agentic-engineering
+  https://tutume.github.io/ca-agentic-engineering/
+
+Licensing & Mandatory Attribution Notice
+----------------------------------------
+- Software, scripts, JSON Schemas, W3C DTCG tokens, YAML catalogs, hooks,
+  templates, and Agent Skill / plugin bundles are licensed under the Apache
+  License, Version 2.0 (`LICENSE`). Under Section 4 of Apache-2.0, any
+  redistribution or derivative work MUST retain a readable copy of this NOTICE
+  and indicate modified files.
+- Methodology specifications and prose documentation are licensed under the
+  Creative Commons Attribution 4.0 International License (`LICENSE-DOCS`,
+  `CC-BY-4.0`), which requires visible credit to "Context-Aware Agentic
+  Engineering (CAAE) by tutume" and a link to the source repository when
+  shared or adapted.
+
+Community Feedback (Voluntary)
+------------------------------
+If you adopt, adapt, or stress-test CAAE in real repositories — especially
+where a principle, trigger, or guardrail breaks — sharing feedback via GitHub
+Discussions or Issues is deeply appreciated:
+  https://github.com/tutume/ca-agentic-engineering/discussions

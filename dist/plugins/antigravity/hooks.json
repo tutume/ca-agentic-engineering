@@ -1,0 +1,21 @@
+{
+  "cafe-guard": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 -c \"import json, pathlib, re, sys\ntry:\n d = json.loads(sys.stdin.read() or '{}')\nexcept Exception:\n d = {}\nif not isinstance(d, dict): d = {}\ninv = d.get('invocationNum', 0)\nws = d.get('workspacePaths') or ['.']\nroot = pathlib.Path(d.get('cwd') or ws[0])\nm = root / '.cape/manifest.yaml'\ns = root / '.cafe/state.json'\nz = None\nif inv == 0:\n if m.is_file():\n  mt = re.search(r'^lifecycle_stage:\\s*[\\x22\\x27]?(fluid|hardening|production)', m.read_text('utf-8'), re.M)\n  z = mt.group(1) if mt else None\n elif s.is_file():\n  try:\n   sd = json.loads(s.read_text('utf-8'))\n   if isinstance(sd, dict):\n    v = sd.get('lifecycle_stage') or sd.get('zone')\n    if v in ('fluid', 'hardening', 'production'): z = v\n  except Exception:\n   pass\nprint(json.dumps({'injectSteps': [{'systemMessage': {'systemMessage': f'[CAFE] Active Zone: {z}. Follow CAFE zone guardrails.'}}]} if z else {}))\n\""
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "write_to_file|replace_file_content|multi_replace_file_content|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json, re, sys\nraw = sys.stdin.read().strip()\nif not raw:\n print(json.dumps({'decision': 'allow'})); raise SystemExit(0)\ntry:\n d = json.loads(raw)\nexcept Exception:\n print(json.dumps({'decision': 'deny', 'reason': '[CAFE Guard] Malformed JSON hook payload — failing closed.'})); raise SystemExit(0)\nif not isinstance(d, dict):\n print(json.dumps({'decision': 'deny', 'reason': '[CAFE Guard] Non-object hook payload — failing closed.'})); raise SystemExit(0)\ntc = d.get('toolCall'); a = (tc.get('args') if isinstance(tc, dict) else None) or d.get('tool_input') or {}\nif not isinstance(a, dict): a = {}\nt = str(a.get('TargetFile') or a.get('target_file') or a.get('Path') or a.get('path') or a.get('file_path') or '').replace(chr(92), '/')\nfor r in list(d.get('workspacePaths') or []) + [d.get('cwd')]:\n r = str(r or '').replace(chr(92), '/').rstrip('/')\n if r and t.startswith(r + '/'):\n  t = t[len(r) + 1:]\n  break\nsens = r'(^|/)\\.env([._-][^/]+)?$|(^|/)[^/]+\\.env$|(^|/)\\.envrc([._-][^/]+)?$|(^|/)\\.?secrets$|(^|/)\\.?secrets\\.(ya?ml|json|env|toml|ini|txt)$|(^|/)\\.?secrets/(?!.*\\.(py|ts|tsx|js|jsx|mjs|go|rs|rb|java|kt|swift|md|mdx|html|css|snap)$|(.*/)?\\.git(keep|ignore)$).+$'\nsafe = r'\\.(example|sample|template|dist)(\\.(ya?ml|json|toml|ini|env|txt))?$|\\.d\\.ts$'\nhit = bool(t) and bool(re.search(sens, t, re.I)) and not bool(re.search(safe, t, re.I))\nprint(json.dumps({'decision': 'deny', 'reason': '[CAFE Guard] Direct writes to secrets or .env files are prohibited.'} if hit else {'decision': 'allow'}))\n\" || echo '{\"decision\": \"deny\", \"reason\": \"[CAFE Guard] python3 failed or is not installed, so writes are blocked. Install python3 or disable the CAFE plugin.\"}'"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,204 @@
+#!/bin/bash
+# hooks/commit-msg
+# Validates commit message format against SHAPE / ISO/IEC 14764 conventions.
+# Install: cp hooks/commit-msg .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
+
+MSG_FILE="$1"
+# Strip # comment lines, git commit -v scissor diff, and leading blank lines
+MSG=$(awk '/^# -+ >8 -+/{exit} !/^#/{print}' "$MSG_FILE" | sed '/./,$!d')
+
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+error() { echo -e "${RED}❌ $1${NC}" >&2; }
+warn()  { echo -e "${YELLOW}⚠️  $1${NC}" >&2; }
+
+if [ -z "$MSG" ]; then
+  error "Empty commit message"
+  exit 1
+fi
+
+# Messages git writes itself are exempt only when the repository shows git wrote them.
+SUBJECT=$(printf '%s\n' "$MSG" | head -1)
+case "$SUBJECT" in
+  "Merge branch "* | "Merge branches "* | "Merge pull request "* | "Merge remote-tracking "* | "Merge tag "* | "Merge commit "*)
+    # a merge in progress, or an amend of the merge commit that already carries this subject
+    git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1 && exit 0
+    if git rev-parse -q --verify "HEAD^2" >/dev/null 2>&1 && [ "$(git log -1 --format=%s)" = "$SUBJECT" ]; then
+      exit 0
+    fi
+    ;;
+  "Revert "* | "Reapply "*)
+    printf '%s\n' "$MSG" | grep -qE '^This reverts commit [0-9a-f]{7,64}' && exit 0
+    ;;
+  "fixup! "* | "squash! "* | "amend! "*)
+    TARGET="$SUBJECT"
+    while :; do
+      case "$TARGET" in "fixup! "* | "squash! "* | "amend! "*) TARGET="${TARGET#*! }" ;; *) break ;; esac
+    done
+    git log --format=%s -200 2>/dev/null | grep -qxF -- "$TARGET" && exit 0
+    ;;
+esac
+
+# ─── Load project scopes ──────────────────────────────────────────────────
+
+CONF_FILE=".cape/commit-standards.conf"
+if [ ! -f "$CONF_FILE" ] && [ -f "commit-standards.conf" ]; then
+  CONF_FILE="commit-standards.conf"
+fi
+if [ -f "$CONF_FILE" ]; then
+  if ! git config -f "$CONF_FILE" --list >/dev/null 2>&1; then
+    error "Invalid commit-standards config syntax in $CONF_FILE (domain/module keys must use lowercase letters, digits, and hyphens — no underscores)"
+    exit 1
+  fi
+  DOMAINS=$(git config -f "$CONF_FILE" standards.domains 2>/dev/null | tr -s '[:space:]' ' ' | sed 's/^ //;s/ $//')
+  if [ -z "$DOMAINS" ]; then
+    error "No domains configured under [standards] domains in $CONF_FILE"
+    exit 1
+  fi
+  ALL_MODULES=""
+  for domain in $DOMAINS; do
+    mods=$(git config -f "$CONF_FILE" "standards.modules-$domain" 2>/dev/null | tr -s '[:space:]' ' ' | sed 's/^ //;s/ $//')
+    if [ -n "$mods" ]; then
+      ALL_MODULES="$ALL_MODULES $mods"
+    fi
+  done
+  ALL_MODULES=$(printf '%s' "$ALL_MODULES" | tr -s '[:space:]' ' ' | sed 's/^ //;s/ $//')
+  if [ -z "$ALL_MODULES" ]; then
+    error "No modules configured under [standards] modules-<domain> in $CONF_FILE"
+    exit 1
+  fi
+  DOMAIN_PATTERN=$(printf '%s' "$DOMAINS" | tr -s '[:space:]' '|' | sed 's/^|//;s/|$//')
+  MODULE_PATTERN=$(printf '%s' "$ALL_MODULES" | tr -s '[:space:]' '|' | sed 's/^|//;s/|$//')
+else
+  # Generic fallback when no config exists
+  DOMAIN_PATTERN="core|api|app|infra|docs|ui|data|auth"
+  MODULE_PATTERN="api|worker|db|auth|ci|deploy|network|storage|cli|web|schema|config"
+fi
+
+# ─── 1. Validate header & domain->module pairing ─────────────────────────
+
+HEADER=$(printf '%s\n' "$MSG" | head -1)
+HEADER_PATTERN="^(fix|feat|refactor|adapt)\(($DOMAIN_PATTERN)\/($MODULE_PATTERN)\)(!)?:[[:space:]].+"
+
+if ! printf '%s\n' "$HEADER" | grep -qE "$HEADER_PATTERN"; then
+  error "Invalid commit header: $HEADER"
+  echo "" >&2
+  echo "  Expected: type(domain/module)[!]: imperative description" >&2
+  echo "  Types:    fix | feat | refactor | adapt" >&2
+  if [ -f "$CONF_FILE" ]; then
+    echo "  Domains:  $DOMAINS" >&2
+    echo "  Modules:  $ALL_MODULES" >&2
+  fi
+  echo "" >&2
+  exit 1
+fi
+
+if [ -f "$CONF_FILE" ]; then
+  PARSED_SCOPE=$(printf '%s\n' "$HEADER" | sed -nE 's/^(fix|feat|refactor|adapt)\(([^)]+)\)(!)?:.*/\2/p')
+  PARSED_DOMAIN="${PARSED_SCOPE%%/*}"
+  PARSED_MOD="${PARSED_SCOPE#*/}"
+  ALLOWED_FOR_DOMAIN=$(git config -f "$CONF_FILE" "standards.modules-$PARSED_DOMAIN" 2>/dev/null | tr -s '[:space:]' ' ' | sed 's/^ //;s/ $//')
+  if [ -z "$ALLOWED_FOR_DOMAIN" ]; then
+    error "Domain '$PARSED_DOMAIN' has no modules configured in $CONF_FILE (set standards.modules-$PARSED_DOMAIN)"
+    exit 1
+  fi
+  if ! printf ' %s ' "$ALLOWED_FOR_DOMAIN" | grep -qF " $PARSED_MOD "; then
+    error "Module '$PARSED_MOD' does not belong to domain '$PARSED_DOMAIN' in $CONF_FILE (allowed: $ALLOWED_FOR_DOMAIN)"
+    exit 1
+  fi
+fi
+
+# ─── 2. Header length ─────────────────────────────────────────────────────
+
+HEADER_LEN=${#HEADER}
+if [ "$HEADER_LEN" -gt 72 ]; then
+  warn "Header length is ${HEADER_LEN} chars (recommended max: 72)"
+fi
+
+# ─── 3. Breaking change: requires BREAKING CHANGE and decision: ADR-NNN ──
+
+if printf '%s\n' "$HEADER" | grep -qE '\)!:' || printf '%s\n' "$MSG" | grep -qE '^BREAKING[ -]CHANGE:'; then
+  if ! printf '%s\n' "$MSG" | grep -qE '^BREAKING[ -]CHANGE:'; then
+    error "Breaking change (!) requires 'BREAKING CHANGE:' trailer explaining impact"
+    exit 1
+  fi
+  if ! printf '%s\n' "$MSG" | grep -qE "^decision:[[:space:]]*ADR-[0-9]+"; then
+    error "Breaking change requires 'decision: ADR-NNN' trailer linking the Type-1 ADR"
+    exit 1
+  fi
+  if ! printf '%s\n' "$MSG" | grep -q "^Migration:"; then
+    warn "Breaking change missing 'Migration:' trailer — consider adding"
+  fi
+  if ! printf '%s\n' "$MSG" | grep -q "^Rollback:"; then
+    warn "Breaking change missing 'Rollback:' trailer — consider adding"
+  fi
+fi
+
+# ─── 4. Author-mode required ──────────────────────────────────────────────
+
+if ! printf '%s\n' "$MSG" | grep -q "^Author-mode:"; then
+  error "Missing required trailer: Author-mode: human|ai|pair|review|autonomous|unknown"
+  exit 1
+fi
+
+AUTHOR_MODE=$(printf '%s\n' "$MSG" | grep "^Author-mode:" | head -1 | sed 's/^Author-mode:[[:space:]]*//' | tr -d '[:space:]')
+
+case "$AUTHOR_MODE" in
+  human|ai|pair|review|autonomous|unknown) ;;
+  *)
+    error "Invalid Author-mode: '$AUTHOR_MODE'. Allowed: human|ai|pair|review|autonomous|unknown"
+    exit 1
+    ;;
+esac
+
+# ─── 5. ai, pair, or autonomous require non-empty Agent ──────────────────
+
+if printf '%s\n' "$AUTHOR_MODE" | grep -qE "^(ai|pair|autonomous)$"; then
+  if ! printf '%s\n' "$MSG" | grep -qE "^Agent:[[:space:]]*[^[:space:]]"; then
+    error "Author-mode '$AUTHOR_MODE' requires non-empty 'Agent: <model-name>' trailer"
+    exit 1
+  fi
+fi
+
+# ─── 6. Risk value validation & advisory for fix and feat ────────────────
+
+if printf '%s\n' "$MSG" | grep -q "^Risk:"; then
+  RISK_VAL=$(printf '%s\n' "$MSG" | grep "^Risk:" | head -1 | sed 's/^Risk:[[:space:]]*//' | tr -d '[:space:]')
+  case "$RISK_VAL" in
+    low|medium|high|critical) ;;
+    *)
+      error "Invalid Risk value: '$RISK_VAL'. Allowed: low|medium|high|critical"
+      exit 1
+      ;;
+  esac
+fi
+
+TYPE=$(printf '%s\n' "$HEADER" | grep -oE "^(fix|feat|refactor|adapt)")
+if printf '%s\n' "$TYPE" | grep -qE "^(fix|feat)$"; then
+  if ! printf '%s\n' "$MSG" | grep -q "^Risk:"; then
+    warn "Type '$TYPE' missing 'Risk:' trailer — add: low|medium|high|critical"
+  fi
+fi
+
+# ─── 7. Financial-impact: yes requires Risk ──────────────────────────────
+
+if printf '%s\n' "$MSG" | grep -q "^Financial-impact: yes"; then
+  if ! printf '%s\n' "$MSG" | grep -q "^Risk:"; then
+    error "Financial-impact: yes requires 'Risk:' trailer"
+    exit 1
+  fi
+fi
+
+# ─── 8. Risk: critical recommends Rollback ───────────────────────────────
+
+if printf '%s\n' "$MSG" | grep -q "^Risk: critical"; then
+  if ! printf '%s\n' "$MSG" | grep -q "^Rollback:"; then
+    warn "Risk: critical without 'Rollback:' — document production rollback steps"
+  fi
+fi
+
+echo -e "${GREEN}✓ Commit valid${NC}" >&2
+exit 0
