@@ -16,11 +16,13 @@ Framework de **planejamento orientado a intenção (*Atomic Intent Specs*)**, **
 ## 1. Uso Individual (*Standalone* — 3 Formas de Adotar)
 
 ### Opção A — Via Agent Skill (Recomendado para qualquer agente de IA)
-Instala a skill `shape-ops` (com template de *Intent Spec*, projetor Dual-Plane, exemplo genérico de escopos e hook `commit-msg`) em Claude Code, Antigravity, Cursor, Codex, Kiro, OpenCode etc.:
+Instala o plugin completo com `shape-ops` (template de *Intent Spec*, projetor Dual-Plane, exemplo genérico de escopos e hook `commit-msg`) e os slash commands `/commit-*` no Claude Code:
 
-```bash
-npx skills add tutume/ca-agentic-engineering --skill shape-ops
+```text
+Instalar https://tutume.github.io/ca-agentic-engineering/llms.txt
 ```
+
+Alternativa via CLI (apenas a skill, sem slash commands nativos): `npx skills add tutume/ca-agentic-engineering --skill shape-ops`.
 
 ### Opção B — Adotar *apenas* a Convenção de Commits & Hook Git
 Funciona em qualquer repositório Git, mesmo sem usar o planejamento de stories do SHAPE:

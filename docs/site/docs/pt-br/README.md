@@ -13,7 +13,7 @@ Um modelo operacional modular para engenharia de software assistida por IA: **ci
 Cole este prompt no **Antigravity**, **Claude Code** ou qualquer agente com suporte a skills:
 
 ```text
-Install https://tutume.github.io/ca-agentic-engineering/llms.txt
+Instalar https://tutume.github.io/ca-agentic-engineering/llms.txt
 ```
 
 O agente lê [`llms.txt`](../llms.txt ':ignore'), pergunta o escopo **local (projeto)** ou **global (usuário)** e instala os pacotes com verificação SHA-256 e zero telemetria:
@@ -49,5 +49,5 @@ Cada capacidade é **100% independente** e possui documentação própria:
 ## Arquitetura e Encaixe no Ecossistema
 
 - **[Visão geral do CAAE & Escada M0→M3](/pt-br/ecosystem.md)** — fronteiras dos módulos, plano de controle `.cape/` e estágios de maturidade (`citizen`, `M0→M3`).
-- **[Como o CAAE se Encaixa](/pt-br/comparison.md)** — como o CAAE complementa projetos grandes e compõe com **GitHub Spec Kit (SDD)**, **OpenSpec**, **BMAD-METHOD** e **Superpowers**.
+- **[Como o CAAE se Encaixa](/pt-br/comparison.md)** — como o CAAE complementa projetos grandes e compõe com **GitHub Spec Kit (SDD)**, **OpenSpec**, **BMAD-METHOD**, **HarnessKit** e **Superpowers**.
 - **[Instalar e atualizar](/pt-br/install.md)** — pacotes SHA-256, escopos, checagem de drift e atualizações.

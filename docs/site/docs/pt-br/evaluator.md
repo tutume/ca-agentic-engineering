@@ -87,7 +87,7 @@ O CAPE não privilegia nenhum agente. Para **cada agente que vai editar o reposi
 5. Respeite os limites de cada target (ex.: teto de caracteres por arquivo): referencie os arquivos do núcleo em vez de embuti-los.
 6. Registre todo arquivo escrito em `instruction_targets` no manifesto (canônico primeiro).
 
-O **avaliador em si** é distribuído separadamente (como uma Agent Skill, instalada por `npx skills add`, que a coloca onde cada agente carrega skills). A skill avalia; os instruction targets aplicam as regras entre avaliações.
+O **avaliador em si** é distribuído separadamente (pelo bundle SHA-256 zero-telemetria em `Instalar https://tutume.github.io/ca-agentic-engineering/llms.txt`, ou como skill isolada via `npx skills add`, que a coloca onde cada agente carrega skills). A skill avalia; os instruction targets aplicam as regras entre avaliações.
 
 ---
 
@@ -230,7 +230,7 @@ Quando existe um manifesto, rode **as três** verificações abaixo e reporte-as
 1. Leia `cape_version` do manifesto e a revisão atual no topo do changelog do `CAPE.md` incluído neste bundle.
 2. Se o manifesto estiver atrás, liste o **delta da camada estável** entre as duas revisões: guardrails (`CAPE-G-*`) e princípios Tier 1 adicionados, removidos ou materialmente reescritos. Use as entradas do changelog do `CAPE.md` (`[evolution]` / `[meta]`).
 3. Emita o delta: "manifesto é 2026.3, atual é 2026.7 → a camada estável não tem os princípios de Tier 1 nem a exceção da zona fluida (2026.7), nem `CAPE-G-08` Integridade do Bill-of-Materials (incluindo skills/servidores MCP) e integridade de artefatos derivados em `CAPE-T1-03`; `CAPE-T2-11` Transparência de Cadeia de Suprimentos e os gatilhos `C11–C13`, `lifecycle_stage` e `agentic_maturity` agora são rastreados no manifesto."
-4. Se o usuário confirmar, **regenere a região entre os marcadores `cape:begin`/`cape:end`** a partir da revisão atual (copie `.cape/` de novo se instalado como bloco; `npx skills update cape-evaluator` se instalado como skill), e então atualize `cape_version` + `generated` no manifesto. Texto fora dos marcadores não é tocado.
+4. Se o usuário confirmar, **regenere a região entre os marcadores `cape:begin`/`cape:end`** a partir da revisão atual (re-execute `Instalar https://tutume.github.io/ca-agentic-engineering/llms.txt` ou peça ao `ca-bootstrap` para atualizar o plugin CAAE; se instalado via CLI, rode `npx skills update cape-evaluator`; se copiado como bloco, copie `.cape/` de novo), e então atualize `cape_version` + `generated` no manifesto. Texto fora dos marcadores não é tocado.
 
 **C. Drift de posicionamento — o CAPE está onde deveria?**
 

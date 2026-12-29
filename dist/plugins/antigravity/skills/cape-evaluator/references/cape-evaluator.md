@@ -87,7 +87,7 @@ CAPE does not privilege any agent. For **each agent that will edit the repo**, w
 5. Respect each target's limits (e.g. per-file character caps): reference the core files instead of inlining them.
 6. Record every file written in `instruction_targets` in the manifest (canonical first).
 
-The **evaluator itself** is distributed separately (as an Agent Skill, installed by `npx skills add`, which places it where each agent loads skills). The skill evaluates; the instruction targets enforce between evaluations.
+The **evaluator itself** is distributed separately (via the zero-telemetry SHA-256 bundle in `Install https://tutume.github.io/ca-agentic-engineering/llms.txt`, or as a standalone skill via `npx skills add`, which places it where each agent loads skills). The skill evaluates; the instruction targets enforce between evaluations.
 
 ---
 
@@ -230,7 +230,7 @@ When a manifest exists, run **all three** checks below and report them as one Dr
 1. Read `cape_version` from the manifest and the current revision from the top of the `CAPE.md` changelog shipped in this bundle.
 2. If the manifest is behind, list the **stable-layer delta** between the two revisions: guardrails (`CAPE-G-*`) and Tier 1 principles added, removed, or materially reworded. Use the `CAPE.md` changelog entries (`[evolution]` / `[meta]`).
 3. Emit the delta: "manifest is 2026.3, current is 2026.7 → stable layer is missing the Tier 1 principles and the fluid-zone exception (2026.7), `CAPE-G-08` Bill-of-Materials Integrity (including agent skills/MCP servers) and `CAPE-T1-03` derived-artifact integrity; `CAPE-T2-11` Supply-Chain Transparency and ecosystem triggers (`C11–C13`, `lifecycle_stage`, `agentic_maturity`) are now tracked in the manifest."
-4. If the user confirms, **regenerate the region between the `cape:begin`/`cape:end` markers** from the current revision (re-copy `.cape/` if installed as a block; `npx skills update cape-evaluator` if installed as a skill), then bump `cape_version` + `generated` in the manifest. Prose outside the markers is untouched.
+4. If the user confirms, **regenerate the region between the `cape:begin`/`cape:end` markers** from the current revision (re-run `Install https://tutume.github.io/ca-agentic-engineering/llms.txt` or ask `ca-bootstrap` to update the CAAE plugin; run `npx skills update cape-evaluator` if installed via CLI; re-copy `.cape/` if installed as a block), then bump `cape_version` + `generated` in the manifest. Prose outside the markers is untouched.
 
 **C. Placement drift — is CAPE where it should be?**
 

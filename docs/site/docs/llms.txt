@@ -8,7 +8,7 @@ This portal documents the full CAAE ecosystem and the CAPE evaluator protocol. I
 
 - [CAAE Docs Home](./README.md): primary install guide and index across all 5 standalone capabilities
 - [CAAE Ecosystem Overview](./ecosystem.md): 5 standalone modules, `.cape/` control directory, Dual-Plane design, and `citizen` / `M0→M3` transformation ladder
-- [How CAAE Fits](./comparison.md): layer map and composition recipes with GitHub Spec Kit (SDD), OpenSpec, BMAD-METHOD, and Superpowers
+- [How CAAE Fits](./comparison.md): layer map and composition recipes with GitHub Spec Kit (SDD), OpenSpec, BMAD-METHOD, HarnessKit, and Superpowers
 - [Full CAPE specification](./cape.md): main source — definition, rationale, and "when to apply" for each principle (`T1–T3`, `CAPE4AI`)
 - [Decision model (tiers)](./decision-model.md): self-sufficient checklist of tiers and guardrails used by evaluations
 - [Evaluator protocol](./evaluator.md): greenfield / brownfield / drift audit workflow
@@ -23,7 +23,7 @@ This portal documents the full CAAE ecosystem and the CAPE evaluator protocol. I
 
 - [Início dos Docs (CAAE)](./pt-br/README.md): instalação principal e índice das 5 capacidades independentes
 - [Ecossistema CAAE](./pt-br/ecosystem.md): 5 módulos independentes, diretório de controle `.cape/`, design Dual-Plane e escada `citizen` / `M0→M3`
-- [Como o CAAE se Encaixa](./pt-br/comparison.md): mapa de camadas e receitas de composição com GitHub Spec Kit (SDD), OpenSpec, BMAD-METHOD e Superpowers
+- [Como o CAAE se Encaixa](./pt-br/comparison.md): mapa de camadas e receitas de composição com GitHub Spec Kit (SDD), OpenSpec, BMAD-METHOD, HarnessKit e Superpowers
 - [Documento completo (CAPE)](./pt-br/cape.md): definição, racional e "quando aplicar" de cada princípio
 - [Modelo de decisão (tiers)](./pt-br/decision-model.md): checklist autossuficiente de tiers e guardrails
 - [Protocolo do avaliador](./pt-br/evaluator.md): fluxo greenfield / brownfield / drift

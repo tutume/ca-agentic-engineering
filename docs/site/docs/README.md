@@ -47,5 +47,5 @@ Every capability is **100% standalone** and documented separately:
 ## Architecture & Ecosystem Fit
 
 - **[CAAE Overview & M0→M3 Ladder](ecosystem.md)** — module boundaries, `.cape/` control plane, and transformation stages (`citizen`, `M0→M3`).
-- **[How CAAE Fits](comparison.md)** — how CAAE complements large projects and composes with **GitHub Spec Kit (SDD)**, **OpenSpec**, **BMAD-METHOD**, and **Superpowers**.
+- **[How CAAE Fits](comparison.md)** — how CAAE complements large projects and composes with **GitHub Spec Kit (SDD)**, **OpenSpec**, **BMAD-METHOD**, **HarnessKit**, and **Superpowers**.
 - **[Install and update](install.md)** — SHA-256 bundles, scope choices, drift checks, and updates.

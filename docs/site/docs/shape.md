@@ -16,11 +16,13 @@ A framework for **intent-driven planning (*Atomic Intent Specs*)**, **decision g
 ## 1. Standalone Usage (3 Ways to Adopt)
 
 ### Option A — Via Agent Skill (Recommended for any coding agent)
-Install the `shape-ops` skill (shipping the *Intent Spec* template, Dual-Plane projection renderer, generic scope example, and `commit-msg` hook) in Claude Code, Antigravity, Cursor, Codex, Kiro, OpenCode, etc.:
+Installs the full plugin with `shape-ops` (shipping the *Intent Spec* template, Dual-Plane projection renderer, generic scope example, and `commit-msg` hook) and the `/commit-*` slash commands in Claude Code:
 
-```bash
-npx skills add tutume/ca-agentic-engineering --skill shape-ops
+```text
+Install https://tutume.github.io/ca-agentic-engineering/llms.txt
 ```
+
+Single-skill CLI alternative (without native slash commands): `npx skills add tutume/ca-agentic-engineering --skill shape-ops`.
 
 ### Option B — Adopt *only* the Commit Convention & Git Hook
 Works in any Git repository even without SHAPE story planning:

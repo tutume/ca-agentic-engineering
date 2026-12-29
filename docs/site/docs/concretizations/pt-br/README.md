@@ -47,11 +47,13 @@ Enquanto o avaliador diz *o quê* está pendente, o `ca-concretizer` conecta a f
 
 ### Instalação e uso standalone
 
-Instale **apenas** o `ca-concretizer` no seu agente de código (sem depender do CAPE ou de outras skills):
+Instale via `llms.txt` (zero telemetria, verificação SHA-256) e use o `ca-concretizer` diretamente (sem depender do CAPE ou de outras skills):
 
-```bash
-npx skills add tutume/ca-agentic-engineering --skill ca-concretizer
+```text
+Instalar https://tutume.github.io/ca-agentic-engineering/llms.txt
 ```
+
+Alternativa via CLI (skill isolada): `npx skills add tutume/ca-agentic-engineering --skill ca-concretizer`.
 
 Peça em linguagem natural (*"Configura secret scanning em hooks locais"*, *"Adiciona lint de fronteira arquitetural para Node.js"*, *"Conecta validação de tokens OKLCH do CASE"*), ou entregue um handoff JSON do `cape-evaluator`. Todo bundle distribuído (`skills/ca-concretizer/` e `dist/plugins/`) já embarca `catalog/`, `templates/` e os scripts auxiliares standalone (`case_lint.py`, `render_projections.py`).
 

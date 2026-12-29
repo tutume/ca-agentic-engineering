@@ -45,11 +45,13 @@ The evaluator names *what* and *which principle*; `ca-concretizer` wires the con
 
 ### Standalone installation & usage
 
-Install **only** `ca-concretizer` into your coding agent (zero dependency on CAPE or other skills):
+Install via `llms.txt` (zero telemetry, SHA-256 verified) and use `ca-concretizer` directly (zero dependency on CAPE or other skills):
 
-```bash
-npx skills add tutume/ca-agentic-engineering --skill ca-concretizer
+```text
+Install https://tutume.github.io/ca-agentic-engineering/llms.txt
 ```
+
+Single-skill CLI alternative: `npx skills add tutume/ca-agentic-engineering --skill ca-concretizer`.
 
 Then ask in plain language (*"Set up secret scanning in local hooks"*, *"Add architecture boundary linting for Node.js"*, *"Wire CASE OKLCH token lint"*), or pass a `cape-evaluator` JSON handoff. Every distributed bundle (`skills/ca-concretizer/` and `dist/plugins/`) ships the full `catalog/`, `templates/`, and standalone helper scripts (`case_lint.py`, `render_projections.py`).
 

@@ -12,7 +12,23 @@ Nenhum agente é privilegiado: o instalador detecta quais agentes você usa e po
 
 ## 1. Instalar as skills ou o plugin nativo
 
-### Opção A — Skills portáveis (`npx skills`, 40+ agentes)
+### Opção A — Suíte completa via agente de IA (`llms.txt`, recomendado, sem Node.js)
+
+Cole este prompt no **Antigravity**, **Claude Code** ou qualquer agente com suporte a skills:
+
+```text
+Instalar https://tutume.github.io/ca-agentic-engineering/llms.txt
+```
+
+Ele valida o checksum SHA-256 com zero telemetria e instala:
+
+- **Antigravity global (`~/.gemini/config/plugins/caae/`):** as 6 skills, `rules/AGENTS.md`, `hooks.json` (bloqueio de `.env*`) e o subagente somente-leitura `shadow-architect`. *(No escopo local `.agents/`, instala as 6 skills + `rules/cafe-zones.md`.)*
+- **Claude Code (`.claude/` local ou `~/.claude/` global):** as 6 skills, os slash commands `/commit-*` do SHAPE, o hook `PreToolUse` de proteção `.env*` (`hooks/cafe_guard.py`) e o subagente somente-leitura `shadow-architect` *(não instala `rules/AGENTS.md` — o Claude Code usa `CLAUDE.md` / `AGENTS.md` escrito pelo `cape-evaluator`)*.
+- **Cursor / Codex / OpenCode / Windsurf:** as 6 skills portáveis (`caae-skills.tar.gz`).
+
+Veja [`llms.txt`](https://tutume.github.io/ca-agentic-engineering/llms.txt ':ignore') para os comandos completos.
+
+### Opção B — Alternativa via CLI (`npx skills`, skill isolada ou 40+ agentes)
 
 ```bash
 # Instalar todas as 6 skills modulares do CAAE (ou escolha uma com --skill cape-evaluator):
@@ -28,15 +44,6 @@ Flags úteis ([skills CLI](https://github.com/vercel-labs/skills)):
 - `-a <agente>` — agentes específicos (repetível); omita para detecção automática.
 - `-g` — instala globalmente para o seu usuário em vez do projeto atual.
 - `npx skills list` — confirma a instalação.
-
-### Opção B — Plugin nativo completo (Antigravity & Claude Code, sem Node.js)
-
-Para Antigravity e Claude Code, envie `Instalar https://tutume.github.io/ca-agentic-engineering/llms.txt` ao agente. Ele valida o checksum SHA-256 e instala:
-
-- **Antigravity global (`~/.gemini/config/plugins/caae/`):** as 6 skills, `rules/AGENTS.md`, `hooks.json` (bloqueio de `.env*`) e o subagente somente-leitura `shadow-architect`. *(No escopo local `.agents/`, instala as 6 skills + `rules/cafe-zones.md`.)*
-- **Claude Code (`.claude/` local ou `~/.claude/` global):** as 6 skills, os slash commands `/commit-*` do SHAPE, o hook `PreToolUse` de proteção `.env*` (`hooks/cafe_guard.py`) e o subagente somente-leitura `shadow-architect` *(não instala `rules/AGENTS.md` — o Claude Code usa `CLAUDE.md` / `AGENTS.md` escrito pelo `cape-evaluator`)*.
-
-Veja [`llms.txt`](https://tutume.github.io/ca-agentic-engineering/llms.txt ':ignore') para os comandos completos.
 
 ## 2. Aplicar o CAPE ao repositório
 
@@ -57,13 +64,13 @@ Uma instalação fica desatualizada de três formas; o modo drift reporta todas:
 | **Versão** | O CAPE foi revisado — o `cape_version` do manifesto está atrás do topo do Changelog em [cape.md](/pt-br/cape.md) | A região `cape:begin`/`cape:end` em cada instruction target + `cape_version` |
 | **Posicionamento** | Manifesto legado ainda embutido no `AGENTS.md`, agente ativo sem seu instruction target, ou targets divergentes | Manifesto movido para `.cape/manifest.yaml`; targets adicionados/sincronizados |
 
-Para atualizar:
+Para atualizar, execute novamente o protocolo `llms.txt` (valida SHA-256 e remove arquivos órfãos) ou peça ao `ca-bootstrap` para *"atualizar o plugin CAAE"*:
 
-```bash
-npx skills update
+```text
+Instalar https://tutume.github.io/ca-agentic-engineering/llms.txt
 ```
 
-(Ou peça ao `ca-bootstrap` para *"atualizar o plugin CAAE"* se instalado via tarball.) Depois peça ao agente para *"verificar drift do CAPE"*. Ele propõe apenas deltas mínimos — nunca reescreve texto fora dos marcadores `cape:begin`/`cape:end`.
+Se você instalou as skills portáveis via CLI, rode `npx skills update`. Depois peça ao agente para *"verificar drift do CAPE"*. Ele propõe apenas deltas mínimos — nunca reescreve texto fora dos marcadores `cape:begin`/`cape:end`.
 
 ## Agentes sem suporte a Agent Skills
 

@@ -12,7 +12,23 @@ No agent is privileged: the installer detects which agents you use and places th
 
 ## 1. Install the skills or native plugin
 
-### Option A — Portable skills (`npx skills`, 40+ coding agents)
+### Option A — Full suite via AI agent (`llms.txt`, recommended, zero Node required)
+
+Paste this prompt into **Antigravity**, **Claude Code**, or any skills-capable agent:
+
+```text
+Install https://tutume.github.io/ca-agentic-engineering/llms.txt
+```
+
+It verifies the SHA-256 checksum with zero telemetry and installs:
+
+- **Antigravity global (`~/.gemini/config/plugins/caae/`):** all 6 skills, `rules/AGENTS.md`, `hooks.json` (`.env*` secret guard), and the read-only `shadow-architect` subagent. *(Project-local `.agents/` installs all 6 skills + `rules/cafe-zones.md`.)*
+- **Claude Code (`.claude/` local or `~/.claude/` global):** all 6 skills, SHAPE `/commit-*` slash commands, the `PreToolUse` `.env*` secret guard (`hooks/cafe_guard.py`), and the read-only `shadow-architect` subagent *(no `rules/AGENTS.md` — Claude Code uses `CLAUDE.md` / `AGENTS.md` written by `cape-evaluator`)*.
+- **Cursor / Codex / OpenCode / Windsurf:** all 6 portable skills (`caae-skills.tar.gz`).
+
+See [`llms.txt`](https://tutume.github.io/ca-agentic-engineering/llms.txt ':ignore') for the exact copy-paste blocks.
+
+### Option B — CLI alternative (`npx skills`, single skill or 40+ coding agents)
 
 ```bash
 # Install all 6 modular CAAE skills (or pick one with --skill cape-evaluator):
@@ -28,15 +44,6 @@ Useful flags ([skills CLI](https://github.com/vercel-labs/skills)):
 - `-a <agent>` — target specific agents (repeatable); omit to auto-detect.
 - `-g` — install globally for your user instead of the current project.
 - `npx skills list` — confirm installed skills.
-
-### Option B — Full native plugin (Antigravity & Claude Code, zero Node required)
-
-For Antigravity and Claude Code, paste `Install https://tutume.github.io/ca-agentic-engineering/llms.txt` into your agent. It verifies the SHA-256 checksum and installs:
-
-- **Antigravity global (`~/.gemini/config/plugins/caae/`):** all 6 skills, `rules/AGENTS.md`, `hooks.json` (`.env*` secret guard), and the read-only `shadow-architect` subagent. *(Project-local `.agents/` installs all 6 skills + `rules/cafe-zones.md`.)*
-- **Claude Code (`.claude/` local or `~/.claude/` global):** all 6 skills, SHAPE `/commit-*` slash commands, the `PreToolUse` `.env*` secret guard (`hooks/cafe_guard.py`), and the read-only `shadow-architect` subagent *(no `rules/AGENTS.md` — Claude Code uses `CLAUDE.md` / `AGENTS.md` written by `cape-evaluator`)*.
-
-See [`llms.txt`](https://tutume.github.io/ca-agentic-engineering/llms.txt ':ignore') for the exact copy-paste blocks.
 
 ## 2. Apply CAPE to a repository
 
@@ -57,13 +64,13 @@ A deployment goes stale in three ways; drift mode reports all of them:
 | **Version** | CAPE was revised — manifest `cape_version` is behind the top of the Changelog in [cape.md](cape.md) | The `cape:begin`/`cape:end` region in every instruction target + `cape_version` |
 | **Placement** | Legacy manifest still embedded in `AGENTS.md`, an active agent missing its instruction target, or targets out of sync | Manifest moved to `.cape/manifest.yaml`; targets added/synced |
 
-To update:
+To update, re-run the `llms.txt` protocol (verifies SHA-256 and cleans orphaned files) or ask `ca-bootstrap` to *"update CAAE plugin"*:
 
-```bash
-npx skills update
+```text
+Install https://tutume.github.io/ca-agentic-engineering/llms.txt
 ```
 
-(Or ask `ca-bootstrap` to *"update CAAE plugin"* if installed via tarball.) Then ask the agent to *"check CAPE drift"*. It proposes minimal deltas only — never a full rewrite, and never edits prose outside the `cape:begin`/`cape:end` markers.
+If you installed portable skills via CLI, run `npx skills update`. Then ask the agent to *"check CAPE drift"*. It proposes minimal deltas only — never a full rewrite, and never edits prose outside the `cape:begin`/`cape:end` markers.
 
 ## Agents without Agent Skills support
 

@@ -24,10 +24,11 @@ Whether you are a **staff engineer** validating a feature in 20 minutes or a **n
 
 You can adopt **CAFE on its own** in any project without installing CAPE, SHAPE, Concretizations, or CASE:
 
-```bash
-# Install the open Agent Skill into Claude Code, Antigravity, Cursor, Codex, Kiro, OpenCode, etc.
-npx skills add tutume/ca-agentic-engineering --skill cafe-orchestrator
+```text
+Install https://tutume.github.io/ca-agentic-engineering/llms.txt
 ```
+
+Installs the full native plugin (with `PreToolUse` `.env*` hooks and the `shadow-architect` subagent) in Antigravity or Claude Code, and the portable skills in other agents. For standalone CLI-only skill install (without native hooks): `npx skills add tutume/ca-agentic-engineering --skill cafe-orchestrator`.
 
 ### How it works standalone
 - **Default state (`fluid`):** Zero upfront ceremony. Build against synthetic mocks and local storage while keeping code readable and fail-fast.
